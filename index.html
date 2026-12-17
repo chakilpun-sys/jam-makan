@@ -52,8 +52,6 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 .tools button{font-size:calc(var(--h) * 4.6);padding:calc(var(--h) * 3.4) calc(var(--w) * 2.2);margin-left:calc(var(--w) * 1.4)}
 #undo{font-size:calc(var(--h) * 6);padding:calc(var(--h) * 3.6) calc(var(--w) * 6);border-radius:calc(var(--h) * 9)}
 #undo[hidden],#hint[hidden]{display:none}
-#mChoices{display:flex;gap:calc(var(--w) * 2);justify-content:center}
-#mChoices:empty{display:none}
 .main{flex:1;width:100%;display:flex;align-items:center;min-height:0}
 .side{width:21%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;align-self:stretch}
 #timeBox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
@@ -101,6 +99,49 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 .set{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:calc(var(--h) * 3);padding:calc(var(--h) * 1.5) calc(var(--w) * 2);margin:0 auto calc(var(--h) * 2);width:calc(var(--w) * 80);font-size:calc(var(--h) * 4.8);font-weight:700}
 .set button{font-size:calc(var(--h) * 6);width:calc(var(--h) * 11);height:calc(var(--h) * 11);border-radius:calc(var(--h) * 3)}
 .set output{display:inline-block;min-width:calc(var(--w) * 14);text-align:center}
+/* halaman awal dan riwayat: suasana sama dengan layar makan */
+.scene{background:#BDE9FF}
+.scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--h) * 24);border-top:calc(var(--h) * 1.6) solid #fff;
+ background:repeating-linear-gradient(90deg,rgba(255,90,90,.28) 0 calc(var(--h) * 7),transparent calc(var(--h) * 7) calc(var(--h) * 14)),repeating-linear-gradient(0deg,rgba(255,90,90,.28) 0 calc(var(--h) * 7),transparent calc(var(--h) * 7) calc(var(--h) * 14)),#FFF6F0}
+.scene>*{position:relative;z-index:1}
+#history.scene::after{display:none}
+#home.on,#history.on{justify-content:space-between;gap:calc(var(--h) * 1.5)}
+.bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:calc(var(--w) * 2)}
+.pill{display:flex;align-items:center;gap:calc(var(--w) * 1);background:#fff;border-radius:calc(var(--h) * 9);padding:calc(var(--h) * 1.2) calc(var(--w) * 3);font-weight:900;font-size:calc(var(--h) * 6);box-shadow:0 calc(var(--h) * .8) 0 rgba(0,0,0,.14)}
+.pill svg{width:calc(var(--h) * 9);height:calc(var(--h) * 9)}
+.ibtn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:calc(var(--h) * 21);height:calc(var(--h) * 19);border:calc(var(--h) * .8) solid #fff;font-size:calc(var(--h) * 3.6);border-radius:calc(var(--h) * 6)}
+.ibtn svg{width:calc(var(--h) * 9);height:calc(var(--h) * 9)}
+.stage{flex:1;width:100%;display:flex;align-items:center;justify-content:space-around;min-height:0}
+#chickHome{width:calc(var(--w) * 25);height:calc(var(--h) * 50);overflow:visible}
+#chickHome .shut,#chickHome .zzz{display:none}
+#chickHome .wingR{transform-box:fill-box;transform-origin:10% 20%;animation:flapR 1.2s ease-in-out infinite}
+#start{width:min(calc(var(--h) * 52),calc(var(--w) * 30));height:min(calc(var(--h) * 52),calc(var(--w) * 30));border-radius:50%;border:calc(var(--h) * 1.4) solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:min(calc(var(--h) * 8),calc(var(--w) * 4.6));line-height:1.1;
+ background:linear-gradient(#4CC47C,#2E9E5B)}
+#start svg{width:45%;height:40%}
+.slots{display:flex;gap:calc(var(--w) * 4)}
+.slot{display:flex;align-items:center;gap:calc(var(--w) * 1);background:#fff;border-radius:calc(var(--h) * 9);padding:calc(var(--h) * .8) calc(var(--w) * 2.4) calc(var(--h) * .8) calc(var(--w) * 1);font-weight:900;font-size:calc(var(--h) * 4.4)}
+.slot i{display:flex;align-items:center;justify-content:center;width:calc(var(--h) * 10);height:calc(var(--h) * 10);border-radius:50%;border:calc(var(--h) * .6) dashed #c9b391}
+.slot i.full{border:0}.slot svg{width:calc(var(--h) * 10);height:calc(var(--h) * 10)}
+.tabs{display:flex;gap:calc(var(--w) * 1.4)}
+#history .tabs button,#history .bar>button{font-size:calc(var(--h) * 4.4);padding:calc(var(--h) * 2.4) calc(var(--w) * 2.6);border:calc(var(--h) * .7) solid #fff}
+.sum{display:flex;gap:calc(var(--w) * 2);margin-bottom:calc(var(--h) * 2)}
+.sum div{flex:1;display:flex;align-items:center;justify-content:center;gap:calc(var(--w) * 1.4);background:#fff;border-radius:calc(var(--h) * 4);padding:calc(var(--h) * 1.6);font-size:calc(var(--h) * 4);font-weight:700}
+.sum b{font-size:calc(var(--h) * 7)}.sum svg{width:calc(var(--h) * 9);height:calc(var(--h) * 9)}
+.row3{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:calc(var(--w) * 1.2);margin-bottom:calc(var(--h) * 1.8);align-items:stretch}
+.head div{display:flex;align-items:center;justify-content:center;gap:calc(var(--w) * 1);background:#4A2E1D;color:#fff;border-radius:calc(var(--h) * 3);font-weight:900;font-size:calc(var(--h) * 4.2);padding:calc(var(--h) * 1)}
+.head svg{width:calc(var(--h) * 7);height:calc(var(--h) * 7)}
+.date{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F2792B;color:#fff;border-radius:calc(var(--h) * 4);font-weight:900;font-size:calc(var(--h) * 4)}
+.date b{font-size:calc(var(--h) * 8);line-height:1.05}
+#historyList .cell{display:flex;align-items:center;justify-content:center;gap:calc(var(--w) * 1);background:#fff;color:#4A2E1D;border:0;border-radius:calc(var(--h) * 4);padding:calc(var(--h) * 1.4) calc(var(--w) * .6);min-height:calc(var(--h) * 17);font-size:calc(var(--h) * 3.6);box-shadow:0 calc(var(--h) * .8) 0 rgba(0,0,0,.12);text-align:left}
+#historyList .cell.none{justify-content:center;color:#b9a68c;font-size:calc(var(--h) * 6);background:rgba(255,255,255,.6)}
+.cell svg{width:calc(var(--h) * 10);height:calc(var(--h) * 10);flex:none}
+.cell b{display:block;font-size:calc(var(--h) * 4.6)}
+.period{display:flex;align-items:center;gap:calc(var(--w) * 3)}
+.period svg{width:calc(var(--h) * 14);height:calc(var(--h) * 14);flex:none}
+#detail{position:absolute;inset:0;z-index:4;background:rgba(40,20,5,.65);display:none;align-items:center;justify-content:center}
+#detail.on{display:flex}
+#detail .box{background:#FFF3DC;border-radius:calc(var(--h) * 5);width:82%;max-height:92%;display:flex;flex-direction:column;gap:calc(var(--h) * 2);padding:calc(var(--h) * 3) calc(var(--w) * 2);text-align:center}
+#detail h2{font-size:calc(var(--h) * 6)}#detail button{font-size:calc(var(--h) * 5);padding:calc(var(--h) * 2) calc(var(--w) * 6);align-self:center}
 </style>
 </head>
 <body>
@@ -121,13 +162,17 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
   </svg>
 </section>
 
-<section class="screen" id="home">
-  <h2 id="greet"></h2>
-  <button class="big green" id="start">MULAI MAKAN</button>
-  <div class="row">
-    <button class="small blue" id="toHistory">Riwayat</button>
-    <button class="small" id="toSettings">Pengaturan</button>
+<section class="screen scene" id="home">
+  <div class="bar">
+    <button class="ibtn blue" id="toHistory"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat</button>
+    <div class="pill"><span id="sky"></span><span id="greet"></span></div>
+    <button class="ibtn" id="toSettings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.6" fill="#8A6A55"/><circle cx="15" cy="17" r="2.6" fill="#8A6A55"/></svg>Atur</button>
   </div>
+  <div class="stage">
+    <span id="chickSlot"></span>
+    <button id="start"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10q0 6 6 6t6-6V5M18 5v38"/><ellipse cx="35" cy="15" rx="7" ry="10" fill="#fff"/><path d="M35 25v18"/></svg>Mulai<br>Makan</button>
+  </div>
+  <div class="slots" id="slots"></div>
 </section>
 
 <section class="screen" id="eat">
@@ -169,13 +214,14 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
   <button class="small green" id="resultOk">Kembali</button>
 </section>
 
-<section class="screen" id="history">
-  <div class="row">
-    <button class="small tab" data-tab="sesi">Per makan</button>
-    <button class="small tab" data-tab="hari">Harian</button>
-    <button class="small tab" data-tab="minggu">Mingguan</button>
-    <button class="small tab" data-tab="bulan">Bulanan</button>
-    <button class="small green back">Kembali</button>
+<section class="screen scene" id="history">
+  <div class="bar">
+    <button class="green back">‹ Kembali</button>
+    <div class="tabs">
+      <button class="tab" data-tab="hari">Harian</button>
+      <button class="tab" data-tab="minggu">Mingguan</button>
+      <button class="tab" data-tab="bulan">Bulanan</button>
+    </div>
   </div>
   <div class="scroll" id="historyList"></div>
 </section>
@@ -191,11 +237,12 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.3</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.4</p>
   </div>
 </section>
 
-<div id="modal"><div class="box"><h2 id="mTitle"></h2><p id="mText"></p><div id="mChoices"></div><div class="row"><button class="green" id="mYes">Ya</button><button id="mNo">Belum</button></div></div></div>
+<div id="detail"><div class="box"><h2 id="dTitle"></h2><div class="scroll" id="dBody"></div><button class="green" id="dClose">Tutup</button></div></div>
+<div id="modal"><div class="box"><h2 id="mTitle"></h2><p id="mText"></p><div class="row"><button class="green" id="mYes">Ya</button><button id="mNo">Belum</button></div></div></div>
 </div>
 
 <script>
@@ -206,7 +253,7 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 let cfg = Object.assign({ limit: 60, warn: 15, stars: 3 }, load('jm-cfg', {}));
 let history_ = load('jm-history', []);
 let S = null;           // sesi yang sedang berjalan
-let tick = null, lockUntil = 0, wake = null, tab = 'sesi';
+let tick = null, lockUntil = 0, wake = null, tab = 'hari';
 
 /* ---------- suara ---------- */
 let actx = null, voice = null;
@@ -253,14 +300,13 @@ function greeting() {
 /* ---------- layar ---------- */
 function show(id) {
   document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id));
-  if (id === 'home') $('greet').textContent = greeting();
+  if (id === 'home') renderHome();
 }
 function ask(title, text, yes, no, onYes, onNo) {
   $('mTitle').textContent = title; $('mText').textContent = text;
   $('mYes').textContent = yes; $('mNo').textContent = no || '';
   $('mNo').style.display = no ? '' : 'none';
   $('mYes').style.display = yes ? '' : 'none';
-  $('mChoices').innerHTML = '';
   $('modal').classList.add('on');
   $('mYes').onclick = () => { $('modal').classList.remove('on'); onYes && onYes(); };
   $('mNo').onclick = () => { $('modal').classList.remove('on'); onNo && onNo(); };
@@ -355,17 +401,8 @@ function finish() {
   const chew = S.phase === 'chew';
   ask('Sudah selesai makan?', chew ? 'Pencet TELAN dulu kalau suapan terakhir mau dicatat.' : '', 'Ya', 'Belum', endSession);
 }
-/* buang sesi ini tanpa masuk riwayat; soal hitungan supaya hanya orang tua yang bisa */
-function cancelMeal() {
-  const x = 6 + Math.floor(Math.random() * 4), y = 4 + Math.floor(Math.random() * 6), ans = x + y;
-  ask('Batal makan?', 'Catatan makan ini dibuang. Untuk Ayah atau Ibu: ' + x + ' + ' + y + ' = ?', null, 'Tidak jadi');
-  const opts = [ans - 2, ans - 1, ans, ans + 1, ans + 2].sort(() => Math.random() - .5).slice(0, 5);
-  opts.forEach(v => {
-    const b = document.createElement('button'); b.textContent = v; b.className = 'blue';
-    b.onclick = () => { $('modal').classList.remove('on'); if (v === ans) dropSession(); };
-    $('mChoices').appendChild(b);
-  });
-}
+/* buang sesi ini tanpa masuk riwayat */
+function cancelMeal() { ask('Batal makan?', 'Catatan makan ini tidak disimpan.', 'Ya', 'Kembali', dropSession); }
 function dropSession() {
   clearInterval(tick); S = null; save('jm-active', null); letSleep();
   if (window.speechSynthesis) speechSynthesis.cancel();
@@ -402,31 +439,83 @@ function showResult(r) {
   after(1100, ok ? 'Hebat! Sekarang boleh nonton.' : 'Maaf, sekarang belum boleh nonton. Besok coba lagi.');
 }
 
+/* ---------- gambar kecil ---------- */
+const svg = body => `<svg viewBox="0 0 48 48">${body}</svg>`;
+const rays = '<g stroke="#FF9416" stroke-width="4" stroke-linecap="round"><path d="M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4"/></g>';
+const ART = {
+  pagi: svg('<g stroke="#FF9416" stroke-width="4" stroke-linecap="round"><path d="M24 8v7M7 17l5 5M41 17l-5 5"/></g><path d="M11 36a13 13 0 0 1 26 0z" fill="#FFC21C"/><path d="M4 38h40" stroke="#2E9E5B" stroke-width="5" stroke-linecap="round"/>'),
+  siang: svg(rays + '<circle cx="24" cy="24" r="11" fill="#FFC21C"/>'),
+  sore: svg('<path d="M31 5a20 20 0 1 0 12 31A17 17 0 0 1 31 5z" fill="#FFD23F" stroke="#B97A00" stroke-width="2.5"/>'),
+  star: svg('<path d="M24 3l6.2 13 14 1.8-10.3 9.8 2.7 14L24 34.6 11.400 41.6l2.700-14L3.800 17.8l14-1.800z" fill="#FFC21C" stroke="#B97A00" stroke-width="2.5" stroke-linejoin="round"/>'),
+  sleepy: svg('<circle cx="24" cy="26" r="19" fill="#FFDC5C" stroke="#B97A00" stroke-width="2.5"/><path d="M12 24q4 4 9 0M27 24q4 4 9 0" fill="none" stroke="#3A2415" stroke-width="3" stroke-linecap="round"/><path d="M18 31h12l-6 8z" fill="#FF9416"/><path d="M33 3h9l-9 9h9" fill="none" stroke="#4A2E1D" stroke-width="3" stroke-linejoin="round"/>')
+};
+const SLOTS = [['pagi', 'Pagi'], ['siang', 'Siang'], ['sore', 'Sore']];
+const slotOf = t => { const h = new Date(t).getHours(); return h >= 4 && h < 11 ? 'pagi' : h >= 11 && h < 15 ? 'siang' : 'sore'; };
+const mark = list => list.every(passed) ? ART.star : ART.sleepy;
+const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+
+function renderHome() {
+  if (!$('chickHome')) {
+    const c = $('chick').cloneNode(true); c.id = 'chickHome'; c.removeAttribute('class'); $('chickSlot').appendChild(c);
+  }
+  $('greet').textContent = greeting();
+  $('sky').innerHTML = ART[slotOf(Date.now())];
+  const today = history_.filter(r => sameDay(r.at, Date.now()));
+  $('slots').innerHTML = SLOTS.map(([k, name]) => {
+    const l = today.filter(r => slotOf(r.at) === k);
+    return `<div class="slot"><i class="${l.length ? 'full' : ''}">${l.length ? mark(l) : ''}</i>${name}</div>`;
+  }).join('');
+}
+
 /* ---------- riwayat ---------- */
+const clock = t => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 const day = d => d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function weekStart(t) { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7); }
 function groupName(t) {
   const d = new Date(t);
-  if (tab === 'hari') return day(d);
   if (tab === 'bulan') return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
-  const e = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6);
+  const m = weekStart(t), e = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6);
   const f = x => x.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
   return 'Minggu ' + f(m) + ' – ' + f(e) + ' ' + e.getFullYear();
 }
+const group = (list, key) => { const g = new Map(); list.forEach(r => { const k = key(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r); }); return g; };
+const bites = l => l.reduce((a, r) => a + r.bites.length, 0);
 const line = s => `${s.n} suapan · total ${long(s.total)}<br>Tercepat ${long(s.min)} · Terlama ${long(s.max)} · Rata-rata ${long(s.avg)}<br>Lewat batas ${s.over} suapan`;
 function renderHistory() {
   document.querySelectorAll('.tab').forEach(e => e.classList.toggle('sel', e.dataset.tab === tab));
   const newest = history_.slice().sort((a, b) => b.at - a.at);
-  let html;
-  if (tab === 'sesi') {
-    html = newest.map(r => `<div class="card"><b>${day(new Date(r.at))}, ${new Date(r.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} ${passed(r) ? '✅' : '❌'}</b><br>${line(summary([r]))}<div class="chips">${chips(r)}</div></div>`).join('');
+  let html = '';
+  if (!newest.length) html = '<div class="card" style="text-align:center">Belum ada riwayat. Yuk, mulai makan!</div>';
+  else if (tab === 'hari') {
+    const week = newest.filter(r => r.at >= weekStart(Date.now()).getTime());
+    html = `<div class="sum"><div>${ART.star}<b>${week.filter(passed).length}</b>bintang minggu ini</div>` +
+      `<div><b>${week.length ? long(summary(week).avg) : '–'}</b>rata-rata per suapan</div></div>` +
+      '<div class="row3 head"><div>Tanggal</div>' + SLOTS.map(([k, n]) => `<div>${ART[k]}${k === 'sore' ? 'Sore/Malam' : n}</div>`).join('') + '</div>' +
+      [...group(newest, r => new Date(r.at).toDateString())].map(([k, l]) => {
+        const d = new Date(k);
+        return `<div class="row3"><div class="date">${d.toLocaleDateString('id-ID', { weekday: 'short' })}<b>${d.getDate()}</b>${d.toLocaleDateString('id-ID', { month: 'short' })}</div>` +
+          SLOTS.map(([slot]) => {
+            const c = l.filter(r => slotOf(r.at) === slot);
+            if (!c.length) return '<div class="cell none">–</div>';
+            return `<button class="cell" data-day="${k}" data-slot="${slot}">${mark(c)}<span><b>${bites(c)} suapan</b>${fmt(summary(c).total)} · ${c.length}× makan</span></button>`;
+          }).join('') + '</div>';
+      }).join('');
   } else {
-    const g = new Map();
-    newest.forEach(r => { const k = groupName(r.at); if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
-    html = [...g].map(([k, l]) => { const s = summary(l); return `<div class="card"><b>${k}</b><br>${l.length} kali makan, ${s.win} kali berhasil<br>${line(s)}</div>`; }).join('');
+    html = [...group(newest, r => groupName(r.at))].map(([k, l]) => {
+      const s = summary(l);
+      return `<div class="card period">${ART.star}<div><b>${k}</b><br>${s.win} bintang dari ${l.length} kali makan<br>${line(s)}</div></div>`;
+    }).join('');
   }
-  $('historyList').innerHTML = html || '<p>Belum ada riwayat.</p>';
+  $('historyList').innerHTML = html;
 }
+$('historyList').onclick = e => {
+  const c = e.target.closest('button.cell'); if (!c) return;
+  const l = history_.filter(r => new Date(r.at).toDateString() === c.dataset.day && slotOf(r.at) === c.dataset.slot).sort((a, b) => a.at - b.at);
+  $('dTitle').textContent = day(new Date(c.dataset.day));
+  $('dBody').innerHTML = l.map(r => `<div class="card"><b>Jam ${clock(r.at)} — ${passed(r) ? 'berhasil' : 'belum berhasil'}</b><br>${line(summary([r]))}<div class="chips">${chips(r)}</div></div>`).join('');
+  $('detail').classList.add('on'); $('dBody').scrollTop = 0;
+};
+$('dClose').onclick = () => $('detail').classList.remove('on');
 
 /* ---------- pengaturan ---------- */
 function renderSettings() {
