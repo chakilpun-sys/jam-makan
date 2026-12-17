@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jam Makan">
+<meta name="theme-color" content="#FFF3DC">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Jam Makan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#FFF3DC;color:#4A2E1D;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+button{font:inherit;font-weight:800;border:0;border-radius:4vh;cursor:pointer;color:#fff;background:#8A6A55;touch-action:manipulation;box-shadow:0 1.2vh 0 rgba(0,0,0,.18)}
+button:active{transform:translateY(.6vh)}
+button:disabled{opacity:.45}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;
+ padding:max(3vh,env(safe-area-inset-top)) max(3vw,env(safe-area-inset-right)) max(3vh,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left))}
+.screen.on{display:flex}
+.green{background:#2E9E5B}.orange{background:#F2792B}.red{background:#D9412F}.blue{background:#3B7DD8}
+h1{font-size:9vh}h2{font-size:7vh}p{font-size:5vh}
+.small{font-size:4.6vh;padding:2.4vh 4vh}
+.big{font-size:12vh;padding:7vh 10vw}
+.row{display:flex;gap:3vw;align-items:center;justify-content:center;flex-wrap:wrap}
+#cover svg{height:66vh;cursor:pointer}
+#lid{transition:transform .9s cubic-bezier(.4,-.3,.4,1),opacity .9s}
+#cover.open #lid{transform:translateY(-190px) rotate(-14deg);opacity:0}
+/* layar makan */
+#eat{display:none;padding-top:max(2vh,env(safe-area-inset-top));gap:2vh;transition:background .4s}
+#eat.on{display:flex}
+#eat.warn{background:#FFD93D}
+#eat.late{background:#FF8A73}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:2vw}
+#stars{font-size:11vh;line-height:1;letter-spacing:1vw;color:#F5A400;-webkit-text-stroke:.3vh #8a5a00}
+#stars i{font-style:normal;color:#d8cbb4;-webkit-text-stroke:0}
+#biteNo{font-size:6vh;font-weight:800}
+.tools button{font-size:3.8vh;padding:2vh 2.4vw;margin-left:1.6vw}
+.main{flex:1;width:100%;display:flex;gap:2vw;min-height:0}
+#timeBox{flex:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+#time{font-size:min(44vh,21vw);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#hint{font-size:5vh;font-weight:700;min-height:6vh}
+#action{flex:1;font-size:min(20vh,10vw);line-height:1.05}
+/* dialog */
+#modal{position:fixed;inset:0;background:rgba(40,20,5,.65);display:none;align-items:center;justify-content:center;z-index:5}
+#modal.on{display:flex}
+#modal .box{background:#fff;border-radius:5vh;padding:5vh 5vw;max-width:88vw;text-align:center;display:flex;flex-direction:column;gap:4vh}
+#modal h2{font-size:8vh}#modal p{font-size:4.6vh}
+#modal button{font-size:7vh;padding:3vh 6vw}
+/* hasil dan riwayat */
+.stats{display:flex;gap:2vw;justify-content:center;width:100%}
+.stat{background:#fff;border-radius:3vh;padding:2.5vh 1.5vw;flex:1;max-width:19vw}
+.stat b{display:block;font-size:min(9vh,5vw)}.stat span{font-size:3.6vh}
+#history,#settings,#result{justify-content:flex-start}
+.scroll{width:100%;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.card{background:#fff;border-radius:3vh;padding:2.5vh 2vw;margin:0 auto 2vh;text-align:left;font-size:4.3vh;line-height:1.5}
+.card b{font-size:4.8vh}
+.chips{display:flex;flex-wrap:wrap;gap:1vh 1vw;justify-content:center}
+.chip{background:#EFE3CB;border-radius:2vh;padding:1vh 1.5vw;font-size:3.8vh;font-weight:700}
+.chip.over{background:#FFC9BE}
+.tab{background:#cdbb9c}.tab.sel{background:#F2792B}
+.set{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:3vh;padding:1.5vh 2vw;margin:0 auto 2vh;width:80vw;font-size:4.8vh;font-weight:700}
+.set button{font-size:6vh;width:11vh;height:11vh;border-radius:3vh}
+.set output{display:inline-block;min-width:14vw;text-align:center}
+#rotate{display:none;position:fixed;inset:0;z-index:9;background:#FFF3DC;align-items:center;justify-content:center;text-align:center;font-size:8vw;font-weight:800;padding:8vw}
+@media (orientation:portrait){#rotate{display:flex}}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="cover">
+  <h2>Ketuk tudung sajinya</h2>
+  <svg viewBox="0 0 320 210" id="dish" role="button" aria-label="Buka tudung saji">
+    <ellipse cx="160" cy="178" rx="150" ry="24" fill="#fff" stroke="#C9B391" stroke-width="5"/>
+    <path d="M92 172q8-58 68-58t68 58z" fill="#FFFDF5" stroke="#C9B391" stroke-width="4"/>
+    <circle cx="112" cy="162" r="15" fill="#2E9E5B"/><circle cx="208" cy="162" r="15" fill="#D9412F"/>
+    <path d="M145 108q-9-13 0-26M175 108q-9-13 0-26" fill="none" stroke="#C9B391" stroke-width="5" stroke-linecap="round"/>
+    <g id="lid">
+      <path d="M28 172Q36 40 160 40T292 172Z" fill="#F2792B" stroke="#A84A0C" stroke-width="5"/>
+      <path d="M160 40V172M96 57Q72 105 70 172M224 57Q248 105 250 172M42 128Q160 108 278 128" fill="none" stroke="#FFD93D" stroke-width="5"/>
+      <circle cx="160" cy="31" r="15" fill="#D9412F" stroke="#A84A0C" stroke-width="5"/>
+    </g>
+  </svg>
+</section>
+
+<section class="screen" id="home">
+  <h2 id="greet"></h2>
+  <button class="big green" id="start">MULAI MAKAN</button>
+  <div class="row">
+    <button class="small blue" id="toHistory">Riwayat</button>
+    <button class="small" id="toSettings">Pengaturan</button>
+  </div>
+</section>
+
+<section class="screen" id="eat">
+  <div class="top">
+    <div id="stars"></div>
+    <div id="biteNo"></div>
+    <div class="tools">
+      <button id="undo">Batalkan</button><button id="pause">Jeda</button><button class="red" id="finish">Selesai</button>
+    </div>
+  </div>
+  <div class="main">
+    <div id="timeBox"><div id="time">0:00</div><div id="hint"></div></div>
+    <button id="action" class="green">TELAN</button>
+  </div>
+</section>
+
+<section class="screen" id="result">
+  <h2 id="resultTitle"></h2>
+  <div class="stats" id="resultStats"></div>
+  <div class="scroll"><div class="chips" id="resultBites"></div></div>
+  <button class="small green" id="resultOk">Kembali</button>
+</section>
+
+<section class="screen" id="history">
+  <div class="row">
+    <button class="small tab" data-tab="sesi">Per makan</button>
+    <button class="small tab" data-tab="hari">Harian</button>
+    <button class="small tab" data-tab="minggu">Mingguan</button>
+    <button class="small tab" data-tab="bulan">Bulanan</button>
+    <button class="small green back">Kembali</button>
+  </div>
+  <div class="scroll" id="historyList"></div>
+</section>
+
+<section class="screen" id="settings">
+  <h2>Pengaturan</h2>
+  <div class="scroll">
+    <div class="set">Batas per suapan<span><button data-key="limit" data-step="-15">−</button><output id="o-limit"></output><button data-key="limit" data-step="15">+</button></span></div>
+    <div class="set">Peringatan sebelum batas<span><button data-key="warn" data-step="-5">−</button><output id="o-warn"></output><button data-key="warn" data-step="5">+</button></span></div>
+    <div class="set">Jumlah bintang<span><button data-key="stars" data-step="-1">−</button><output id="o-stars"></output><button data-key="stars" data-step="1">+</button></span></div>
+    <div class="row">
+      <button class="small blue" id="testSound">Tes suara</button>
+      <button class="small red" id="wipe">Hapus riwayat</button>
+      <button class="small green back">Kembali</button>
+    </div>
+    <p style="font-size:3.6vh;margin-top:2vh">Versi 1.0</p>
+  </div>
+</section>
+
+<div id="modal"><div class="box"><h2 id="mTitle"></h2><p id="mText"></p><div class="row"><button class="green" id="mYes">Ya</button><button id="mNo">Belum</button></div></div></div>
+<div id="rotate">📱↻<br>Putar HP jadi mendatar, yuk</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+let cfg = Object.assign({ limit: 60, warn: 15, stars: 3 }, load('jm-cfg', {}));
+let history_ = load('jm-history', []);
+let S = null;           // sesi yang sedang berjalan
+let tick = null, lockUntil = 0, wake = null, tab = 'sesi';
+
+/* ---------- suara ---------- */
+let actx = null, voice = null;
+function pickVoice() {
+  if (!window.speechSynthesis) return;
+  const v = speechSynthesis.getVoices().filter(x => /^(id|in)([-_]|$)/i.test(x.lang));
+  voice = v.find(x => /enhanced|premium|ditingkatkan/i.test(x.name + x.voiceURI)) || v[0] || null;
+}
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'id-ID'; if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+function tones(list) {
+  if (!actx) return;
+  if (actx.state !== 'running') actx.resume();
+  list.forEach(([freq, at, dur]) => {
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+  });
+}
+const sfx = {
+  open:  () => tones([[523, 0, .2], [659, .12, .2], [784, .24, .35]]),
+  tap:   () => tones([[880, 0, .15], [1175, .09, .25]]),
+  warn:  () => tones([[660, 0, .25], [660, .35, .25]]),
+  late:  () => tones([[392, 0, .3], [311, .3, .3], [262, .6, .5]]),
+  win:   () => tones([[523, 0, .2], [659, .15, .2], [784, .3, .2], [1047, .45, .6]]),
+  lose:  () => tones([[440, 0, .35], [349, .3, .6]])
+};
+const after = (ms, text) => setTimeout(() => say(text), ms);
+
+function greeting() {
+  const h = new Date().getHours();
+  return 'Selamat ' + (h >= 4 && h < 11 ? 'pagi' : h >= 11 && h < 15 ? 'siang' : h >= 15 && h < 18 ? 'sore' : 'malam') + '!';
+}
+
+/* ---------- layar ---------- */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id));
+  if (id === 'home') $('greet').textContent = greeting();
+}
+function ask(title, text, yes, no, onYes, onNo) {
+  $('mTitle').textContent = title; $('mText').textContent = text;
+  $('mYes').textContent = yes; $('mNo').textContent = no || '';
+  $('mNo').style.display = no ? '' : 'none';
+  $('modal').classList.add('on');
+  $('mYes').onclick = () => { $('modal').classList.remove('on'); onYes && onYes(); };
+  $('mNo').onclick = () => { $('modal').classList.remove('on'); onNo && onNo(); };
+}
+
+/* ---------- layar tetap menyala ---------- */
+async function keepAwake() {
+  try { if (navigator.wakeLock && S && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) {}
+}
+function letSleep() { if (wake) { wake.release().catch(() => {}); wake = null; } }
+
+/* ---------- sesi makan ----------
+   S.phase: 'chew' (stopwatch jalan) atau 'ready' (menunggu suapan berikutnya) */
+const elapsed = () => S.acc + (S.since ? Date.now() - S.since : 0);
+const overCount = () => S.bites.filter(b => b > S.limit).length + (S.phase === 'chew' && elapsed() > S.limit ? 1 : 0);
+const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const long = ms => { const s = Math.round(ms / 1000); return s < 60 ? s + ' dtk' : Math.floor(s / 60) + ' mnt ' + (s % 60) + ' dtk'; };
+
+function startSession() {
+  S = { at: Date.now(), limit: cfg.limit * 1000, warn: cfg.warn * 1000, stars: cfg.stars, bites: [], paused: false };
+  beginBite();
+  runSession();
+  say('Selamat makan! Kunyah sampai halus.');
+}
+function beginBite() { S.phase = 'chew'; S.acc = 0; S.since = Date.now(); S.warned = false; S.late = false; }
+function runSession() {
+  show('eat'); keepAwake();
+  clearInterval(tick); tick = setInterval(update, 200); update();
+}
+function update() {
+  if (!S) return;
+  const chew = S.phase === 'chew', t = chew ? elapsed() : S.bites[S.bites.length - 1];
+  if (chew && !S.paused) {
+    if (!S.late && t > S.limit) {
+      S.late = S.warned = true; sfx.late();
+      after(900, overCount() >= S.stars ? 'Bintangnya habis. Habiskan makannya dulu, yuk.' : 'Yang ini kelamaan. Suapan berikutnya lebih semangat, yuk.');
+    } else if (!S.warned && t >= S.limit - S.warn) {
+      S.warned = true; sfx.warn(); after(700, 'Yuk, ditelan kalau sudah halus.');
+    }
+  }
+  const over = overCount(), left = Math.max(0, S.stars - over);
+  $('stars').innerHTML = '★'.repeat(left) + '<i>' + '★'.repeat(S.stars - left) + '</i>';
+  $('biteNo').textContent = 'Suapan ' + (S.bites.length + (chew ? 1 : 0));
+  $('time').textContent = fmt(t);
+  $('eat').classList.toggle('late', chew && t > S.limit);
+  $('eat').classList.toggle('warn', chew && t <= S.limit && t >= S.limit - S.warn);
+  $('hint').textContent = S.paused ? 'Sedang jeda' : chew ? 'Kunyah sampai habis' : 'Tercatat! Siapkan suapan berikutnya';
+  const a = $('action');
+  a.innerHTML = S.paused ? 'LANJUT' : chew ? 'TELAN' : 'SUAP<br>LAGI';
+  a.className = S.paused || !chew ? 'orange' : 'green';
+  a.disabled = !S.paused && Date.now() < lockUntil;
+  $('undo').disabled = !(S.bites.length && !chew);
+  $('pause').disabled = !chew || S.paused;
+  save('jm-active', S);
+}
+function action() {
+  if (!S || Date.now() < lockUntil && !S.paused) return;
+  if (S.paused) { S.paused = false; S.since = Date.now(); }
+  else if (S.phase === 'chew') {
+    S.bites.push(elapsed()); S.phase = 'ready'; S.since = 0; lockUntil = Date.now() + 3000; sfx.tap();
+  } else { beginBite(); lockUntil = Date.now() + 3000; sfx.tap(); }
+  keepAwake(); update();
+}
+/* salah pencet TELAN: stopwatch lanjut seolah tombol tidak pernah ditekan */
+function undo() {
+  if (!S || S.phase !== 'ready' || !S.bites.length) return;
+  const d = S.bites.pop();
+  S.phase = 'chew'; S.acc = 0; S.since = Date.now() - d;
+  S.late = d > S.limit; S.warned = d >= S.limit - S.warn; lockUntil = 0; update();
+}
+function pause() {
+  if (!S || S.phase !== 'chew' || S.paused) return;
+  S.acc = elapsed(); S.since = 0; S.paused = true; update();
+}
+function finish() {
+  const chew = S.phase === 'chew';
+  ask('Sudah selesai makan?', chew ? 'Pencet TELAN dulu kalau suapan terakhir mau dicatat.' : '', 'Ya', 'Belum', endSession);
+}
+function endSession() {
+  if (!S) return;
+  /* suapan berjalan yang sudah lewat batas tetap dicatat, supaya bintang tidak bisa dihindari */
+  if (S.phase === 'chew' && elapsed() > S.limit) S.bites.push(elapsed());
+  const rec = { at: S.at, limit: S.limit, stars: S.stars, bites: S.bites };
+  clearInterval(tick); S = null; save('jm-active', null); letSleep();
+  if (!rec.bites.length) { show('home'); return; }
+  history_.push(rec); save('jm-history', history_);
+  showResult(rec);
+}
+
+/* ---------- hasil ---------- */
+function summary(list) {
+  const b = list.flatMap(r => r.bites);
+  return { n: b.length, total: b.reduce((a, x) => a + x, 0), min: Math.min(...b), max: Math.max(...b), avg: b.reduce((a, x) => a + x, 0) / b.length,
+    over: list.reduce((a, r) => a + r.bites.filter(x => x > r.limit).length, 0),
+    win: list.filter(passed).length };
+}
+const passed = r => r.bites.filter(x => x > r.limit).length < r.stars;
+const chips = r => r.bites.map((b, i) => `<span class="chip${b > r.limit ? ' over' : ''}">${i + 1}: ${fmt(b)}</span>`).join('');
+function showResult(r) {
+  const s = summary([r]), ok = passed(r);
+  $('resultTitle').textContent = ok ? '🎉 Hebat! Sekarang boleh nonton' : 'Maaf, sekarang belum boleh nonton';
+  $('resultStats').innerHTML = [['Suapan', s.n], ['Total', long(s.total)], ['Tercepat', long(s.min)], ['Terlama', long(s.max)], ['Rata-rata', long(s.avg)]]
+    .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  $('resultBites').innerHTML = chips(r);
+  show('result');
+  ok ? sfx.win() : sfx.lose();
+  after(1100, ok ? 'Hebat! Sekarang boleh nonton.' : 'Maaf, sekarang belum boleh nonton. Besok coba lagi.');
+}
+
+/* ---------- riwayat ---------- */
+const day = d => d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function groupName(t) {
+  const d = new Date(t);
+  if (tab === 'hari') return day(d);
+  if (tab === 'bulan') return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+  const e = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6);
+  const f = x => x.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  return 'Minggu ' + f(m) + ' – ' + f(e) + ' ' + e.getFullYear();
+}
+const line = s => `${s.n} suapan · total ${long(s.total)}<br>Tercepat ${long(s.min)} · Terlama ${long(s.max)} · Rata-rata ${long(s.avg)}<br>Lewat batas ${s.over} suapan`;
+function renderHistory() {
+  document.querySelectorAll('.tab').forEach(e => e.classList.toggle('sel', e.dataset.tab === tab));
+  const newest = history_.slice().sort((a, b) => b.at - a.at);
+  let html;
+  if (tab === 'sesi') {
+    html = newest.map(r => `<div class="card"><b>${day(new Date(r.at))}, ${new Date(r.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} ${passed(r) ? '✅' : '❌'}</b><br>${line(summary([r]))}<div class="chips">${chips(r)}</div></div>`).join('');
+  } else {
+    const g = new Map();
+    newest.forEach(r => { const k = groupName(r.at); if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+    html = [...g].map(([k, l]) => { const s = summary(l); return `<div class="card"><b>${k}</b><br>${l.length} kali makan, ${s.win} kali berhasil<br>${line(s)}</div>`; }).join('');
+  }
+  $('historyList').innerHTML = html || '<p>Belum ada riwayat.</p>';
+}
+
+/* ---------- pengaturan ---------- */
+function renderSettings() {
+  cfg.warn = Math.min(cfg.warn, cfg.limit - 5);
+  $('o-limit').textContent = fmt(cfg.limit * 1000);
+  $('o-warn').textContent = cfg.warn + ' dtk';
+  $('o-stars').textContent = cfg.stars;
+  save('jm-cfg', cfg);
+}
+const range = { limit: [30, 300], warn: [5, 60], stars: [1, 5] };
+document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => {
+  const k = b.dataset.key, [lo, hi] = range[k];
+  cfg[k] = Math.max(lo, Math.min(hi, cfg[k] + Number(b.dataset.step))); renderSettings();
+});
+
+/* ---------- tombol ---------- */
+$('dish').onclick = () => {
+  if ($('cover').classList.contains('open')) return;
+  $('cover').classList.add('open');
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+  sfx.open(); say(greeting());          // suara iPhone baru aktif lewat sentuhan pertama
+  setTimeout(() => show('home'), 1100);
+};
+$('start').onclick = startSession;
+$('action').onclick = action;
+$('undo').onclick = undo;
+$('pause').onclick = pause;
+$('finish').onclick = finish;
+$('resultOk').onclick = () => show('home');
+$('toHistory').onclick = () => { renderHistory(); show('history'); };
+$('toSettings').onclick = () => { renderSettings(); show('settings'); };
+$('testSound').onclick = () => { sfx.warn(); after(700, 'Suara sudah terdengar.'); };
+$('wipe').onclick = () => ask('Hapus semua riwayat?', 'Data yang dihapus tidak bisa dikembalikan.', 'Hapus', 'Batal', () => { history_ = []; save('jm-history', history_); });
+document.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderHistory(); });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); }
+  else if (S) { if (actx) actx.resume(); keepAwake(); update(); }
+});
+
+/* aplikasi tertutup di tengah makan: lanjutkan dalam keadaan jeda */
+const saved = load('jm-active', null);
+if (saved) {
+  S = saved;
+  if (S.phase === 'chew' && !S.paused) { S.acc += Math.max(0, (S.seen || S.since) - S.since); S.since = 0; S.paused = true; }
+}
+const openCover = $('dish').onclick;
+$('dish').onclick = () => { openCover(); if (S) setTimeout(runSession, 1100); };
+setInterval(() => { if (S && !document.hidden) { S.seen = Date.now(); save('jm-active', S); } }, 1000);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
