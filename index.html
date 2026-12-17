@@ -12,52 +12,60 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <title>Jam Makan</title>
 <style>
+/* selalu mendatar: kalau HP tegak (atau iPhone tidak mau berputar), seluruh tampilan diputar */
+:root{--h:1vh;--w:1vw;--st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left)}
+#app{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;transform:translateZ(0)}
+@media (orientation:portrait){
+ :root{--h:1vw;--w:1vh;--st:0px;--sr:env(safe-area-inset-bottom);--sb:0px;--sl:env(safe-area-inset-top)}
+ #app{width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+}
+
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#FFF3DC;color:#4A2E1D;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
-button{font:inherit;font-weight:800;border:0;border-radius:4vh;cursor:pointer;color:#fff;background:#8A6A55;touch-action:manipulation;box-shadow:0 1.2vh 0 rgba(0,0,0,.18)}
-button:active{transform:translateY(.6vh)}
+button{font:inherit;font-weight:800;border:0;border-radius:calc(var(--h) * 4);cursor:pointer;color:#fff;background:#8A6A55;touch-action:manipulation;box-shadow:0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18)}
+button:active{transform:translateY(calc(var(--h) * .6))}
 button:disabled{opacity:.45}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;
- padding:max(3vh,env(safe-area-inset-top)) max(3vw,env(safe-area-inset-right)) max(3vh,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left))}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h) * 3);text-align:center;
+ padding:max(calc(var(--h) * 3),var(--st)) max(calc(var(--w) * 3),var(--sr)) max(calc(var(--h) * 3),var(--sb)) max(calc(var(--w) * 3),var(--sl))}
 .screen.on{display:flex}
 .green{background:#2E9E5B}.orange{background:#F2792B}.red{background:#D9412F}.blue{background:#3B7DD8}
-h1{font-size:9vh}h2{font-size:7vh}p{font-size:5vh}
-.small{font-size:4.6vh;padding:2.4vh 4vh}
-.big{font-size:12vh;padding:7vh 10vw}
-.row{display:flex;gap:3vw;align-items:center;justify-content:center;flex-wrap:wrap}
-#cover svg{height:66vh;cursor:pointer}
+h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc(var(--h) * 5)}
+.small{font-size:calc(var(--h) * 4.6);padding:calc(var(--h) * 2.4) calc(var(--h) * 4)}
+.big{font-size:calc(var(--h) * 12);padding:calc(var(--h) * 7) calc(var(--w) * 10)}
+.row{display:flex;gap:calc(var(--w) * 3);align-items:center;justify-content:center;flex-wrap:wrap}
+#cover svg{height:calc(var(--h) * 66);cursor:pointer}
 #lid{transition:transform .9s cubic-bezier(.4,-.3,.4,1),opacity .9s}
 #cover.open #lid{transform:translateY(-190px) rotate(-14deg);opacity:0}
 /* layar makan: angka jadi pusat perhatian */
-#eat{display:none;padding-top:max(2vh,env(safe-area-inset-top));gap:1vh;transition:background-color .4s;background-color:#BDE9FF;justify-content:space-between}
+#eat{display:none;padding-top:max(calc(var(--h) * 2),var(--st));gap:calc(var(--h) * 1);transition:background-color .4s;background-color:#BDE9FF;justify-content:space-between}
 #eat.on{display:flex}
-#eat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24vh;border-top:1.6vh solid #fff;z-index:0;
- background:repeating-linear-gradient(90deg,rgba(255,90,90,.28) 0 7vh,transparent 7vh 14vh),repeating-linear-gradient(0deg,rgba(255,90,90,.28) 0 7vh,transparent 7vh 14vh),#FFF6F0}
+#eat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--h) * 24);border-top:calc(var(--h) * 1.6) solid #fff;z-index:0;
+ background:repeating-linear-gradient(90deg,rgba(255,90,90,.28) 0 calc(var(--h) * 7),transparent calc(var(--h) * 7) calc(var(--h) * 14)),repeating-linear-gradient(0deg,rgba(255,90,90,.28) 0 calc(var(--h) * 7),transparent calc(var(--h) * 7) calc(var(--h) * 14)),#FFF6F0}
 #eat>*{position:relative;z-index:1}
 #eat.warn{background-color:#FFD93D}
 #eat.late{background-color:#FF9C86}
-#eat button{border:.8vh solid #fff;background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 55%)}
-.top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:2vw}
-#stars{font-size:11vh;line-height:1;letter-spacing:.6vw;color:#FFB800;-webkit-text-stroke:.5vh #fff;filter:drop-shadow(0 .6vh 0 rgba(0,0,0,.2))}
+#eat button{border:calc(var(--h) * .8) solid #fff;background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 55%)}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:calc(var(--w) * 2)}
+#stars{font-size:calc(var(--h) * 11);line-height:1;letter-spacing:calc(var(--w) * .6);color:#FFB800;-webkit-text-stroke:calc(var(--h) * .5) #fff;filter:drop-shadow(0 calc(var(--h) * .6) 0 rgba(0,0,0,.2))}
 #stars i{font-style:normal;color:#9fb7c4}
-#biteNo{font-size:5.4vh;font-weight:900;background:#fff;border-radius:9vh;padding:1vh 3vw}
-.tools button{font-size:4.6vh;padding:3.4vh 2.2vw;margin-left:1.4vw}
-#undo{font-size:6vh;padding:3.6vh 6vw;border-radius:9vh}
+#biteNo{font-size:calc(var(--h) * 5.4);font-weight:900;background:#fff;border-radius:calc(var(--h) * 9);padding:calc(var(--h) * 1) calc(var(--w) * 3)}
+.tools button{font-size:calc(var(--h) * 4.6);padding:calc(var(--h) * 3.4) calc(var(--w) * 2.2);margin-left:calc(var(--w) * 1.4)}
+#undo{font-size:calc(var(--h) * 6);padding:calc(var(--h) * 3.6) calc(var(--w) * 6);border-radius:calc(var(--h) * 9)}
 #undo[hidden],#hint[hidden]{display:none}
-#mChoices{display:flex;gap:2vw;justify-content:center}
+#mChoices{display:flex;gap:calc(var(--w) * 2);justify-content:center}
 #mChoices:empty{display:none}
 .main{flex:1;width:100%;display:flex;align-items:center;min-height:0}
 .side{width:21%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;align-self:stretch}
 #timeBox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
-#time{font-size:min(52vh,25vw);font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#4A2E1D;
- -webkit-text-stroke:2vh #fff;paint-order:stroke fill;filter:drop-shadow(0 1.2vh 0 rgba(0,0,0,.18))}
-#time.long{font-size:min(46vh,20vw)}
+#time{font-size:min(calc(var(--h) * 52),calc(var(--w) * 25));font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#4A2E1D;
+ -webkit-text-stroke:calc(var(--h) * 2) #fff;paint-order:stroke fill;filter:drop-shadow(0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18))}
+#time.long{font-size:min(calc(var(--h) * 46),calc(var(--w) * 20))}
 #time.old{opacity:.4}
-#hint{font-size:5vh;font-weight:900;min-height:6vh;background:#fff;border-radius:9vh;padding:.6vh 3vw}
-#action{width:min(44vh,20vw);height:min(44vh,20vw);border-radius:50%;font-size:min(11vh,5vw);line-height:1.05;margin-bottom:5vh}
-#spoons{height:8vh;font-size:5.5vh;line-height:8vh;white-space:nowrap;overflow:hidden;max-width:96%}
+#hint{font-size:calc(var(--h) * 5);font-weight:900;min-height:calc(var(--h) * 6);background:#fff;border-radius:calc(var(--h) * 9);padding:calc(var(--h) * .6) calc(var(--w) * 3)}
+#action{width:min(calc(var(--h) * 44),calc(var(--w) * 20));height:min(calc(var(--h) * 44),calc(var(--w) * 20));border-radius:50%;font-size:min(calc(var(--h) * 11),calc(var(--w) * 5));line-height:1.05;margin-bottom:calc(var(--h) * 5)}
+#spoons{height:calc(var(--h) * 8);font-size:calc(var(--h) * 5.5);line-height:calc(var(--h) * 8);white-space:nowrap;overflow:hidden;max-width:96%}
 /* anak ayam */
-#chick{width:100%;max-height:52vh;overflow:visible;margin-bottom:3vh}
+#chick{width:100%;max-height:calc(var(--h) * 52);overflow:visible;margin-bottom:calc(var(--h) * 3)}
 #chick .head,#chick .wingL,#chick .wingR{transform-box:fill-box}
 #chick .head{transform-origin:50% 90%}
 #chick .wingL{transform-origin:90% 20%}#chick .wingR{transform-origin:10% 20%}
@@ -69,35 +77,34 @@ h1{font-size:9vh}h2{font-size:7vh}p{font-size:5vh}
 #chick.sleepy .open{display:none}#chick.sleepy .shut,#chick.sleepy .zzz{display:inline}
 #chick.sleepy .head{transform:rotate(14deg)}
 @keyframes peck{50%{transform:translateY(9px) rotate(-7deg)}}
-@keyframes hop{50%{transform:translateY(-6vh)}}
+@keyframes hop{50%{transform:translateY(calc(var(--h) * -6))}}
 @keyframes flapL{50%{transform:rotate(55deg)}}
 @keyframes flapR{50%{transform:rotate(-55deg)}}
 /* dialog */
 #modal{position:fixed;inset:0;background:rgba(40,20,5,.65);display:none;align-items:center;justify-content:center;z-index:5}
 #modal.on{display:flex}
-#modal .box{background:#fff;border-radius:5vh;padding:5vh 5vw;max-width:88vw;text-align:center;display:flex;flex-direction:column;gap:4vh}
-#modal h2{font-size:8vh}#modal p{font-size:4.6vh}
-#modal button{font-size:7vh;padding:3vh 6vw}
+#modal .box{background:#fff;border-radius:calc(var(--h) * 5);padding:calc(var(--h) * 5) calc(var(--w) * 5);max-width:calc(var(--w) * 88);text-align:center;display:flex;flex-direction:column;gap:calc(var(--h) * 4)}
+#modal h2{font-size:calc(var(--h) * 8)}#modal p{font-size:calc(var(--h) * 4.6)}
+#modal button{font-size:calc(var(--h) * 7);padding:calc(var(--h) * 3) calc(var(--w) * 6)}
 /* hasil dan riwayat */
-.stats{display:flex;gap:2vw;justify-content:center;width:100%}
-.stat{background:#fff;border-radius:3vh;padding:2.5vh 1.5vw;flex:1;max-width:19vw}
-.stat b{display:block;font-size:min(9vh,5vw)}.stat span{font-size:3.6vh}
+.stats{display:flex;gap:calc(var(--w) * 2);justify-content:center;width:100%}
+.stat{background:#fff;border-radius:calc(var(--h) * 3);padding:calc(var(--h) * 2.5) calc(var(--w) * 1.5);flex:1;max-width:calc(var(--w) * 19)}
+.stat b{display:block;font-size:min(calc(var(--h) * 9),calc(var(--w) * 5))}.stat span{font-size:calc(var(--h) * 3.6)}
 #history,#settings,#result{justify-content:flex-start}
 .scroll{width:100%;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
-.card{background:#fff;border-radius:3vh;padding:2.5vh 2vw;margin:0 auto 2vh;text-align:left;font-size:4.3vh;line-height:1.5}
-.card b{font-size:4.8vh}
-.chips{display:flex;flex-wrap:wrap;gap:1vh 1vw;justify-content:center}
-.chip{background:#EFE3CB;border-radius:2vh;padding:1vh 1.5vw;font-size:3.8vh;font-weight:700}
+.card{background:#fff;border-radius:calc(var(--h) * 3);padding:calc(var(--h) * 2.5) calc(var(--w) * 2);margin:0 auto calc(var(--h) * 2);text-align:left;font-size:calc(var(--h) * 4.3);line-height:1.5}
+.card b{font-size:calc(var(--h) * 4.8)}
+.chips{display:flex;flex-wrap:wrap;gap:calc(var(--h) * 1) calc(var(--w) * 1);justify-content:center}
+.chip{background:#EFE3CB;border-radius:calc(var(--h) * 2);padding:calc(var(--h) * 1) calc(var(--w) * 1.5);font-size:calc(var(--h) * 3.8);font-weight:700}
 .chip.over{background:#FFC9BE}
 .tab{background:#cdbb9c}.tab.sel{background:#F2792B}
-.set{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:3vh;padding:1.5vh 2vw;margin:0 auto 2vh;width:80vw;font-size:4.8vh;font-weight:700}
-.set button{font-size:6vh;width:11vh;height:11vh;border-radius:3vh}
-.set output{display:inline-block;min-width:14vw;text-align:center}
-#rotate{display:none;position:fixed;inset:0;z-index:9;background:#FFF3DC;align-items:center;justify-content:center;text-align:center;font-size:8vw;font-weight:800;padding:8vw}
-@media (orientation:portrait){#rotate{display:flex}}
+.set{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:calc(var(--h) * 3);padding:calc(var(--h) * 1.5) calc(var(--w) * 2);margin:0 auto calc(var(--h) * 2);width:calc(var(--w) * 80);font-size:calc(var(--h) * 4.8);font-weight:700}
+.set button{font-size:calc(var(--h) * 6);width:calc(var(--h) * 11);height:calc(var(--h) * 11);border-radius:calc(var(--h) * 3)}
+.set output{display:inline-block;min-width:calc(var(--w) * 14);text-align:center}
 </style>
 </head>
 <body>
+<div id="app">
 
 <section class="screen on" id="cover">
   <h2>Ketuk tudung sajinya</h2>
@@ -184,12 +191,12 @@ h1{font-size:9vh}h2{font-size:7vh}p{font-size:5vh}
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:3.6vh;margin-top:2vh">Versi 1.2</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.3</p>
   </div>
 </section>
 
 <div id="modal"><div class="box"><h2 id="mTitle"></h2><p id="mText"></p><div id="mChoices"></div><div class="row"><button class="green" id="mYes">Ya</button><button id="mNo">Belum</button></div></div></div>
-<div id="rotate">📱↻<br>Putar HP jadi mendatar, yuk</div>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
