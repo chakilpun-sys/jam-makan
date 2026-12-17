@@ -41,11 +41,15 @@ h1{font-size:9vh}h2{font-size:7vh}p{font-size:5vh}
 #stars{font-size:11vh;line-height:1;letter-spacing:.6vw;color:#FFB800;-webkit-text-stroke:.5vh #fff;filter:drop-shadow(0 .6vh 0 rgba(0,0,0,.2))}
 #stars i{font-style:normal;color:#9fb7c4}
 #biteNo{font-size:5.4vh;font-weight:900;background:#fff;border-radius:9vh;padding:1vh 3vw}
-.tools button{font-size:3.6vh;padding:1.6vh 1.8vw;margin-left:1.2vw}
+.tools button{font-size:4.6vh;padding:3.4vh 2.2vw;margin-left:1.4vw}
+#undo{font-size:6vh;padding:3.6vh 6vw;border-radius:9vh}
+#undo[hidden],#hint[hidden]{display:none}
+#mChoices{display:flex;gap:2vw;justify-content:center}
+#mChoices:empty{display:none}
 .main{flex:1;width:100%;display:flex;align-items:center;min-height:0}
 .side{width:21%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;align-self:stretch}
 #timeBox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
-#time{font-size:min(56vh,25vw);font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#4A2E1D;
+#time{font-size:min(52vh,25vw);font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#4A2E1D;
  -webkit-text-stroke:2vh #fff;paint-order:stroke fill;filter:drop-shadow(0 1.2vh 0 rgba(0,0,0,.18))}
 #time.long{font-size:min(46vh,20vw)}
 #time.old{opacity:.4}
@@ -124,7 +128,7 @@ h1{font-size:9vh}h2{font-size:7vh}p{font-size:5vh}
     <div id="stars"></div>
     <div id="biteNo"></div>
     <div class="tools">
-      <button id="undo">Batalkan</button><button id="pause">Jeda</button><button class="red" id="finish">Selesai</button>
+      <button id="cancel">Batal makan</button><button id="pause">Jeda</button><button class="red" id="finish">Selesai</button>
     </div>
   </div>
   <div class="main">
@@ -145,7 +149,7 @@ h1{font-size:9vh}h2{font-size:7vh}p{font-size:5vh}
         <text class="zzz" x="150" y="34" font-size="34" font-weight="900" fill="#4A2E1D">Zz</text>
       </svg>
     </div>
-    <div id="timeBox"><div id="time">0:00</div><div id="hint"></div></div>
+    <div id="timeBox"><div id="time">0:00</div><div id="hint"></div><button id="undo" hidden></button></div>
     <div class="side"><button id="action" class="green">SUAP</button></div>
   </div>
   <div id="spoons"></div>
@@ -180,11 +184,11 @@ h1{font-size:9vh}h2{font-size:7vh}p{font-size:5vh}
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:3.6vh;margin-top:2vh">Versi 1.1</p>
+    <p style="font-size:3.6vh;margin-top:2vh">Versi 1.2</p>
   </div>
 </section>
 
-<div id="modal"><div class="box"><h2 id="mTitle"></h2><p id="mText"></p><div class="row"><button class="green" id="mYes">Ya</button><button id="mNo">Belum</button></div></div></div>
+<div id="modal"><div class="box"><h2 id="mTitle"></h2><p id="mText"></p><div id="mChoices"></div><div class="row"><button class="green" id="mYes">Ya</button><button id="mNo">Belum</button></div></div></div>
 <div id="rotate">📱↻<br>Putar HP jadi mendatar, yuk</div>
 
 <script>
@@ -248,6 +252,8 @@ function ask(title, text, yes, no, onYes, onNo) {
   $('mTitle').textContent = title; $('mText').textContent = text;
   $('mYes').textContent = yes; $('mNo').textContent = no || '';
   $('mNo').style.display = no ? '' : 'none';
+  $('mYes').style.display = yes ? '' : 'none';
+  $('mChoices').innerHTML = '';
   $('modal').classList.add('on');
   $('mYes').onclick = () => { $('modal').classList.remove('on'); onYes && onYes(); };
   $('mNo').onclick = () => { $('modal').classList.remove('on'); onNo && onNo(); };
@@ -298,12 +304,16 @@ function update() {
   $('spoons').textContent = '🥄'.repeat(S.bites.length);
   $('eat').classList.toggle('late', chew && t > S.limit);
   $('eat').classList.toggle('warn', chew && t <= S.limit && t >= S.limit - S.warn);
-  $('hint').textContent = S.paused ? 'Sedang jeda' : chew ? 'Kunyah sampai habis' : wait ? 'Yuk, suapan pertama' : 'Suapan tadi';
+  $('hint').textContent = S.paused ? 'Sedang jeda' : chew ? 'Kunyah sampai habis' : wait ? 'Yuk, suapan pertama' : '';
   const a = $('action');
-  a.innerHTML = S.paused ? 'LANJUT' : chew ? 'TELAN' : wait ? 'SUAP' : 'SUAP<br>LAGI';
+  const label = S.paused ? 'LANJUT' : chew ? 'TELAN' : wait ? 'SUAP' : 'SUAP<br>LAGI';
+  if (a.dataset.label !== label) { a.dataset.label = label; a.innerHTML = label; }
   a.className = S.paused || !chew ? 'orange' : 'green';
   a.disabled = !S.paused && Date.now() < lockUntil;
-  $('undo').disabled = !(S.bites.length && S.phase === 'ready');
+  const kind = undoKind(), u = $('undo');
+  if (u.hidden !== !kind) u.hidden = !kind;
+  if ($('hint').hidden !== !!kind) $('hint').hidden = !!kind;
+  if (kind && u.textContent !== kind) u.textContent = kind;
   $('pause').disabled = !chew || S.paused;
   save('jm-active', S);
 }
@@ -315,9 +325,17 @@ function action() {
   } else { beginBite(); lockUntil = Date.now() + 3000; sfx.tap(); }
   keepAwake(); update();
 }
-/* salah pencet TELAN: stopwatch lanjut seolah tombol tidak pernah ditekan */
+/* Batal TELAN: stopwatch lanjut seolah tombol tidak pernah ditekan.
+   Batal SUAP: hanya 10 detik pertama, supaya tidak dipakai mengulang waktu yang sudah lama. */
+const undoKind = () => !S || S.paused ? '' : S.phase === 'ready' && S.bites.length ? 'Batal TELAN' : S.phase === 'chew' && elapsed() <= 10000 ? 'Batal SUAP' : '';
 function undo() {
-  if (!S || S.phase !== 'ready' || !S.bites.length) return;
+  const kind = undoKind();
+  if (kind === 'Batal SUAP') {
+    S.phase = S.bites.length ? 'ready' : 'wait'; S.acc = 0; S.since = 0; lockUntil = 0;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    update(); return;
+  }
+  if (kind !== 'Batal TELAN') return;
   const d = S.bites.pop();
   S.phase = 'chew'; S.acc = 0; S.since = Date.now() - d;
   S.late = d > S.limit; S.warned = d >= S.limit - S.warn; lockUntil = 0; update();
@@ -329,6 +347,22 @@ function pause() {
 function finish() {
   const chew = S.phase === 'chew';
   ask('Sudah selesai makan?', chew ? 'Pencet TELAN dulu kalau suapan terakhir mau dicatat.' : '', 'Ya', 'Belum', endSession);
+}
+/* buang sesi ini tanpa masuk riwayat; soal hitungan supaya hanya orang tua yang bisa */
+function cancelMeal() {
+  const x = 6 + Math.floor(Math.random() * 4), y = 4 + Math.floor(Math.random() * 6), ans = x + y;
+  ask('Batal makan?', 'Catatan makan ini dibuang. Untuk Ayah atau Ibu: ' + x + ' + ' + y + ' = ?', null, 'Tidak jadi');
+  const opts = [ans - 2, ans - 1, ans, ans + 1, ans + 2].sort(() => Math.random() - .5).slice(0, 5);
+  opts.forEach(v => {
+    const b = document.createElement('button'); b.textContent = v; b.className = 'blue';
+    b.onclick = () => { $('modal').classList.remove('on'); if (v === ans) dropSession(); };
+    $('mChoices').appendChild(b);
+  });
+}
+function dropSession() {
+  clearInterval(tick); S = null; save('jm-active', null); letSleep();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  show('home');
 }
 function endSession() {
   if (!S) return;
@@ -412,6 +446,7 @@ $('dish').onclick = () => {
 $('start').onclick = startSession;
 $('action').onclick = action;
 $('undo').onclick = undo;
+$('cancel').onclick = cancelMeal;
 $('pause').onclick = pause;
 $('finish').onclick = finish;
 $('resultOk').onclick = () => show('home');
