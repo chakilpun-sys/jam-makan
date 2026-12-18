@@ -22,13 +22,15 @@
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:"Angka";src:url(angka-400.woff2) format("woff2");font-weight:100 500;unicode-range:U+0030-003A;font-display:swap}
+@font-face{font-family:"Angka";src:url(angka-700.woff2) format("woff2");font-weight:600 900;unicode-range:U+0030-003A;font-display:swap}
 @font-face{font-family:"Fredoka";src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html{background:#FFF3DC}
 html.blue{background:#BDE9FF}
 /* iPhone tidak menggambar pita sempit di dasar layar (area garis hitam): warnai supaya menyatu dengan tampilan */
 html.warn{background:#FFD93D}html.late{background:#FF9C86}
 html.dim{background:#736250!important}html.dim.blue{background:#5C5F5C!important}
-html,body{height:100%;overflow:hidden;color:#4A2E1D;font-family:"Fredoka",ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;color:#4A2E1D;font-family:"Angka","Fredoka",ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
 button{font:inherit;font-family:inherit;font-weight:700;border:0;border-radius:calc(var(--h) * 4);cursor:pointer;color:#fff;background:#8A6A55;touch-action:manipulation;box-shadow:0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18)}
 button:active{transform:translateY(calc(var(--h) * .6))}
 button:disabled{opacity:.45}
@@ -68,7 +70,11 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 #time.old{opacity:.4}
 #hint{font-size:calc(var(--h) * 5);font-weight:900;min-height:calc(var(--h) * 6);background:#fff;border-radius:calc(var(--h) * 9);padding:calc(var(--h) * .6) calc(var(--w) * 3)}
 #action{width:min(calc(var(--h) * 44),calc(var(--w) * 20));height:min(calc(var(--h) * 44),calc(var(--w) * 20));border-radius:50%;font-size:min(calc(var(--h) * 11),calc(var(--w) * 5));line-height:1.05;margin-bottom:calc(var(--h) * 5)}
-#spoons{height:calc(var(--h) * 8);font-size:calc(var(--h) * 5.5);line-height:calc(var(--h) * 8);white-space:nowrap;overflow:hidden;max-width:96%}
+#spoons{min-height:calc(var(--h) * 8);max-width:96%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--h) * .2) calc(var(--h) * 2.2);line-height:1}
+#spoons .g{display:flex}
+#spoons svg{display:block;height:calc(var(--h) * var(--sp,8.5));width:calc(var(--h) * var(--sp,8.5) * .42);margin:0 calc(var(--h) * .35);overflow:visible}
+#spoons svg.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.2) translateY(calc(var(--h) * -8));opacity:0}100%{transform:none;opacity:1}}
 /* anak ayam */
 #chick{width:100%;max-height:calc(var(--h) * 52);overflow:visible;margin-bottom:calc(var(--h) * 3)}
 #chick .head,#chick .wingL,#chick .wingR{transform-box:fill-box}
@@ -267,7 +273,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.0 · nama pintasan: Timer Hadiah</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.1 · nama pintasan: Timer Hadiah</p>
   </div>
 </section>
 
@@ -319,6 +325,8 @@ const sfx = {
   late:  () => tones([[392, 0, .3], [311, .3, .3], [262, .6, .5]]),
   win:   () => tones([[523, 0, .2], [659, .15, .2], [784, .3, .2], [1047, .45, .6]]),
   lose:  () => tones([[440, 0, .35], [349, .3, .6]]),
+  happy: () => tones([[1320, 0, .09], [1760, .1, .09], [1320, .22, .09], [1760, .32, .09], [2093, .44, .22]]),
+  sad:   () => tones([[700, 0, .2], [560, .22, .22], [440, .46, .45]]),
   end:   () => tones([[784, 0, .25], [659, .3, .25], [523, .6, .5], [784, 1.8, .25], [659, 2.1, .25], [523, 2.4, .5], [784, 3.6, .25], [659, 3.9, .25], [523, 4.2, .7]])
 };
 const after = (ms, text) => setTimeout(() => say(text), ms);
@@ -371,6 +379,24 @@ function runSession() {
   show('eat'); keepAwake();
   clearInterval(tick); tick = setInterval(update, 200); update();
 }
+let spoonN = -1;
+function spoons() {
+  const n = S.bites.length; if (n === spoonN) return;
+  const grew = n === spoonN + 1 && spoonN >= 0; spoonN = n;
+  const hpx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h')) || 4;
+  const groups = Math.ceil(n / 5), one = '<svg viewBox="0 0 20 48"><ellipse cx="10" cy="12" rx="8" ry="10.5" fill="#FFD23F" stroke="#B97A00" stroke-width="2.4"/><rect x="7.6" y="22" width="4.8" height="24" rx="2.4" fill="#FFD23F" stroke="#B97A00" stroke-width="2.4"/></svg>';
+  let html = '';
+  for (let g = 0; g < groups; g++) html += '<span class="g">' + one.repeat(Math.min(5, n - g * 5)) + '</span>';
+  $('spoons').innerHTML = html;
+  /* paling besar 8,5; mengecil sampai muat satu baris (kalau sangat banyak, boleh dua baris) */
+  let sp = 8.5;
+  for (let k = 0; k < 16; k++) {
+    $('spoons').style.setProperty('--sp', sp.toFixed(2));
+    if ($('spoons').offsetHeight <= sp * hpx * 1.3 || sp <= 5) break;
+    sp *= 0.93;
+  }
+  if (grew) { const all = $('spoons').querySelectorAll('svg'); all[all.length - 1].classList.add('pop'); }
+}
 function update() {
   if (!S) return;
   const chew = S.phase === 'chew', wait = S.phase === 'wait', t = chew ? elapsed() : wait ? 0 : S.bites[S.bites.length - 1];
@@ -388,9 +414,9 @@ function update() {
   $('time').textContent = fmt(t);
   $('time').classList.toggle('long', fmt(t).length > 4);
   $('time').classList.toggle('old', S.phase === 'ready');
-  const mood = S.paused ? '' : chew ? (t > S.limit ? 'sleepy' : 'chew') : wait ? '' : 'cheer';
+  const mood = S.paused ? '' : chew ? (t > S.limit ? 'sleepy' : 'chew') : wait ? '' : (S.bites[S.bites.length - 1] > S.limit ? 'sleepy' : 'cheer');
   if ($('chick').getAttribute('class') !== mood) $('chick').setAttribute('class', mood);
-  $('spoons').textContent = '🥄'.repeat(S.bites.length);
+  spoons();
   $('eat').classList.toggle('late', chew && t > S.limit);
   $('eat').classList.toggle('warn', chew && t <= S.limit && t >= S.limit - S.warn);
   document.documentElement.classList.toggle('late', $('eat').classList.contains('late'));
@@ -412,7 +438,7 @@ function action() {
   if (!S || Date.now() < lockUntil && !S.paused) return;
   if (S.paused) { S.paused = false; S.since = Date.now(); }
   else if (S.phase === 'chew') {
-    S.bites.push(elapsed()); S.phase = 'ready'; S.since = 0; lockUntil = Date.now() + 3000; sfx.tap();
+    const t = elapsed(); S.bites.push(t); S.phase = 'ready'; S.since = 0; lockUntil = Date.now() + 3000; t > S.limit ? sfx.sad() : sfx.happy();
   } else { beginBite(); lockUntil = Date.now() + 3000; sfx.tap(); }
   keepAwake(); update();
 }

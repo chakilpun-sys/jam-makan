@@ -1,6 +1,6 @@
 // Offline: pakai simpanan dulu, unduh versi baru di belakang untuk pembukaan berikutnya.
 const C = 'jam-makan';
-const FILES = ['fredoka.woff2', './', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
+const FILES = ['fredoka.woff2', 'angka-400.woff2', 'angka-700.woff2', './', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 const fresh = u => fetch(u, { cache: 'no-cache' });
 self.addEventListener('install', e => e.waitUntil(caches.open(C)
   .then(c => Promise.all(FILES.map(f => fresh(f).then(r => { if (!r.ok) throw new Error(f); return c.put(f, r); }))))
