@@ -152,6 +152,15 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 .es b{font-size:calc(var(--h) * 4.2);font-weight:700;line-height:1.15}.es span{font-size:calc(var(--h) * 3.4);color:#8A6A55}
 #detail h2{font-size:calc(var(--h) * 7)}#detail button{font-size:calc(var(--h) * 5);padding:calc(var(--h) * 2) calc(var(--w) * 6);align-self:center}
 @media (orientation:portrait){.scene::after,#eat::after{right:calc(var(--w) * 6);border-radius:0 calc(var(--h) * 6) 0 0}}
+.slot.gift{background:#F2792B;color:#fff;border:calc(var(--h) * .6) solid #fff;box-shadow:0 calc(var(--h) * .8) 0 rgba(0,0,0,.14)}
+.slot.gift i{border:0}.slot.gift.off{background:#fff;color:#4A2E1D;border:0}
+#reward{gap:calc(var(--h) * 2)}
+#rwTime{font-size:calc(var(--h) * 36);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#rwSub{font-size:calc(var(--h) * 5)}
+#rwGo{font-size:calc(var(--h) * 9);padding:calc(var(--h) * 3.6) calc(var(--w) * 9)}
+#rwGo.orange{background:#F2792B}
+#resultReward{font-size:calc(var(--h) * 5);font-weight:900;color:#E8660C}
+#scToggle{width:auto!important;padding:0 calc(var(--w) * 3);font-size:calc(var(--h) * 4.6)}
 </style>
 </head>
 <body>
@@ -221,7 +230,15 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 <section class="screen" id="result">
   <h2 id="resultTitle"></h2>
   <div class="stats" id="resultStats"></div>
-  <button class="small green" id="resultOk">Kembali</button>
+  <div id="resultReward"></div>
+  <div class="row"><button class="small orange" id="resultGift" hidden>Ke hadiah</button><button class="small green" id="resultOk">Kembali</button></div>
+</section>
+
+<section class="screen" id="reward">
+  <h2 id="rwTitle"></h2>
+  <div id="rwTime">0:00</div>
+  <div id="rwSub"></div>
+  <div class="row"><button id="rwGo" class="green">Mulai</button><button class="small" id="rwBack">Kembali</button></div>
 </section>
 
 <section class="screen scene" id="history">
@@ -242,12 +259,15 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
     <div class="set">Batas per suapan<span><button data-key="limit" data-step="-15">−</button><output id="o-limit"></output><button data-key="limit" data-step="15">+</button></span></div>
     <div class="set">Peringatan sebelum batas<span><button data-key="warn" data-step="-5">−</button><output id="o-warn"></output><button data-key="warn" data-step="5">+</button></span></div>
     <div class="set">Jumlah bintang<span><button data-key="stars" data-step="-1">−</button><output id="o-stars"></output><button data-key="stars" data-step="1">+</button></span></div>
+    <div class="set">Jatah hadiah<span><button data-key="reward" data-step="-15">−</button><output id="o-reward"></output><button data-key="reward" data-step="15">+</button></span></div>
+    <div class="set">Pintasan timer iPhone<span><button id="scToggle"></button></span></div>
     <div class="row">
       <button class="small blue" id="testSound">Tes suara</button>
+      <button class="small orange" id="testSc">Tes pintasan</button>
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.9</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.0 · nama pintasan: Timer Hadiah</p>
   </div>
 </section>
 
@@ -260,7 +280,7 @@ const $ = id => document.getElementById(id);
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-let cfg = Object.assign({ limit: 60, warn: 15, stars: 3 }, load('jm-cfg', {}));
+let cfg = Object.assign({ limit: 60, warn: 15, stars: 3, reward: 60, sc: false }, load('jm-cfg', {}));
 let history_ = load('jm-history', []);
 let S = null;           // sesi yang sedang berjalan
 let tick = null, lockUntil = 0, wake = null, tab = 'hari';
@@ -298,7 +318,8 @@ const sfx = {
   warn:  () => tones([[660, 0, .25], [660, .35, .25]]),
   late:  () => tones([[392, 0, .3], [311, .3, .3], [262, .6, .5]]),
   win:   () => tones([[523, 0, .2], [659, .15, .2], [784, .3, .2], [1047, .45, .6]]),
-  lose:  () => tones([[440, 0, .35], [349, .3, .6]])
+  lose:  () => tones([[440, 0, .35], [349, .3, .6]]),
+  end:   () => tones([[784, 0, .25], [659, .3, .25], [523, .6, .5], [784, 1.8, .25], [659, 2.1, .25], [523, 2.4, .5], [784, 3.6, .25], [659, 3.9, .25], [523, 4.2, .7]])
 };
 const after = (ms, text) => setTimeout(() => say(text), ms);
 
@@ -315,6 +336,7 @@ function show(id) {
   hc.toggle('blue', blue); hc.toggle('cloth', id === 'home' || id === 'eat'); hc.remove('warn', 'late');
   document.querySelector('meta[name=theme-color]').content = bg;
   if (id === 'home') renderHome();
+  if (id === 'reward') rwRender();
 }
 function ask(title, text, yes, no, onYes, onNo) {
   $('mTitle').textContent = title; $('mText').textContent = text;
@@ -432,7 +454,61 @@ function endSession() {
   clearInterval(tick); S = null; save('jm-active', null); letSleep();
   if (!rec.bites.length) { show('home'); return; }
   history_.push(rec); save('jm-history', history_);
-  showResult(rec);
+  showResult(rec, passed(rec) ? rwAdd() : 0);
+}
+
+/* ---------- jatah hadiah ----------
+   bank = jatah yang belum disentuh, cur = jatah yang sedang dijeda, endAt = jam berakhir kalau sedang jalan */
+let R = Object.assign({ day: '', bank: 0, cur: 0, endAt: 0, warned: false }, load('jm-reward', {}));
+const jatah = () => cfg.reward * 60000;
+const rwSave = () => save('jm-reward', R);
+const rwRun = () => R.endAt > Date.now() ? R.endAt - Date.now() : 0;
+const rwTotal = () => R.bank + R.cur + rwRun();
+const fmtUp = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function rwDay() { const k = new Date().toDateString(); if (R.day !== k) { R.day = k; R.bank = 0; R.cur = 0; rwSave(); } }
+function rwAdd() { rwDay(); const add = Math.max(0, Math.min(jatah(), 2 * jatah() - rwTotal())); R.bank += add; rwSave(); return add; }
+function callShortcut(sec, test) {
+  if (!cfg.sc && !test) return;
+  setTimeout(() => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Timer Hadiah') + '&input=text&text=' + sec; }, 200);
+}
+function rwStart() {
+  rwDay(); if (rwRun()) return;
+  if (R.cur <= 0) { if (R.bank <= 0) return; const slice = Math.min(R.bank, jatah()); R.bank -= slice; R.cur = slice; }
+  R.endAt = Date.now() + R.cur; R.cur = 0; R.warned = false; rwSave(); sfx.tap(); rwRender();
+  callShortcut(Math.round((R.endAt - Date.now()) / 1000));
+}
+function rwPause() { const left = rwRun(); if (!left) return; R.cur = left; R.endAt = 0; rwSave(); sfx.tap(); rwRender(); }
+function rwRender() {
+  rwDay();
+  const run = rwRun(), go = $('rwGo');
+  $('rwTime').textContent = fmtUp(run || R.cur || Math.min(R.bank, jatah()));
+  go.hidden = false;
+  if (run) { go.textContent = 'Jeda'; go.className = 'orange'; $('rwTitle').textContent = 'Hadiah sedang jalan'; }
+  else if (R.cur > 0) { go.textContent = 'Lanjut'; go.className = 'green'; $('rwTitle').textContent = 'Hadiah dijeda'; }
+  else if (R.bank > 0) { go.textContent = 'Mulai'; go.className = 'green'; $('rwTitle').textContent = 'Hadiah siap dipakai'; }
+  else { go.hidden = true; $('rwTitle').textContent = 'Belum ada hadiah'; }
+  const tot = rwTotal();
+  $('rwSub').textContent = tot > 0 ? 'Sisa hadiah hari ini: ' + Math.ceil(tot / 60000) + ' menit' : 'Makan sampai lulus dulu, ya.';
+}
+const giftText = () => { const run = rwRun(); if (run) return fmtUp(run); if (R.cur > 0) return fmtUp(R.cur); return R.bank > 0 ? Math.round(Math.min(R.bank, jatah()) / 60000) + ' mnt' : 'Hadiah'; };
+function rwEnd() {
+  const more = R.bank + R.cur > 0;
+  sfx.end(); after(900, 'Waktu hadiah habis. Saatnya berhenti main, ya.');
+  ask('Waktu hadiah habis!', more ? 'Masih ada hadiah untuk nanti.' : 'Saatnya berhenti main HP atau nonton TV.', 'Oke', '');
+}
+function rwCheck() {
+  rwDay();
+  if (R.endAt) {
+    const left = R.endAt - Date.now();
+    if (left <= 0) { R.endAt = 0; R.warned = false; rwSave(); if (-left < 20 * 60000) rwEnd(); }
+    else if (!R.warned && left <= Math.min(300000, jatah() / 4)) {
+      R.warned = true; rwSave(); sfx.warn();
+      after(700, left >= 60000 ? 'Waktu hadiah tinggal ' + Math.round(left / 60000) + ' menit lagi.' : 'Waktu hadiah tinggal sebentar lagi.');
+    }
+  }
+  if ($('reward').classList.contains('on')) rwRender();
+  const g = $('giftT'); if (g) g.textContent = giftText();
+  const gb = $('gift'); if (gb) gb.classList.toggle('off', rwTotal() <= 0);
 }
 
 /* ---------- hasil ---------- */
@@ -443,11 +519,13 @@ function summary(list) {
     win: list.filter(passed).length };
 }
 const passed = r => r.bites.filter(x => x > r.limit).length < r.stars;
-function showResult(r) {
+function showResult(r, add) {
   const s = summary([r]), ok = passed(r);
   $('resultTitle').textContent = ok ? '🎉 Hebat! Sekarang boleh nonton' : 'Maaf, sekarang belum boleh nonton';
   $('resultStats').innerHTML = [['Suapan', s.n], ['Durasi', long(s.total)], ['Tercepat', long(s.min)], ['Terlambat', long(s.max)], ['Rata-rata', long(s.avg)]]
     .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  $('resultReward').textContent = !ok ? '' : add ? '🎁 Dapat hadiah ' + Math.round(add / 60000) + ' menit' : 'Hadiah hari ini sudah penuh';
+  $('resultGift').hidden = !(ok && rwTotal() > 0);
   show('result');
   ok ? sfx.win() : sfx.lose();
   after(1100, ok ? 'Hebat! Sekarang boleh nonton.' : 'Maaf, sekarang belum boleh nonton. Besok coba lagi.');
@@ -460,6 +538,7 @@ const ART = {
   pagi: svg('<g stroke="#FF9416" stroke-width="4" stroke-linecap="round"><path d="M24 8v7M7 17l5 5M41 17l-5 5"/></g><path d="M11 36a13 13 0 0 1 26 0z" fill="#FFC21C"/><path d="M4 38h40" stroke="#2E9E5B" stroke-width="5" stroke-linecap="round"/>'),
   siang: svg(rays + '<circle cx="24" cy="24" r="11" fill="#FFC21C"/>'),
   sore: svg('<path d="M31 5a20 20 0 1 0 12 31A17 17 0 0 1 31 5z" fill="#FFD23F" stroke="#B97A00" stroke-width="2.5"/>'),
+  gift: svg('<rect x="6" y="20" width="36" height="22" rx="4" fill="#FF5A4E" stroke="#fff" stroke-width="2.5"/><rect x="4" y="14" width="40" height="9" rx="3" fill="#FF8A7E" stroke="#fff" stroke-width="2.5"/><path d="M24 14v28" stroke="#FFD23F" stroke-width="5"/><path d="M24 14c-8-10-16-2-8 0M24 14c8-10 16-2 8 0" fill="none" stroke="#FFD23F" stroke-width="3.5" stroke-linecap="round"/>'),
   star: svg('<path d="M24 3l6.2 13 14 1.8-10.3 9.8 2.7 14L24 34.6 11.400 41.6l2.700-14L3.800 17.8l14-1.800z" fill="#FFC21C" stroke="#B97A00" stroke-width="2.5" stroke-linejoin="round"/>'),
   sleepy: svg('<circle cx="24" cy="26" r="19" fill="#FFDC5C" stroke="#B97A00" stroke-width="2.5"/><path d="M12 24q4 4 9 0M27 24q4 4 9 0" fill="none" stroke="#3A2415" stroke-width="3" stroke-linecap="round"/><path d="M18 31h12l-6 8z" fill="#FF9416"/><path d="M33 3h9l-9 9h9" fill="none" stroke="#4A2E1D" stroke-width="3" stroke-linejoin="round"/>')
 };
@@ -475,10 +554,11 @@ function renderHome() {
   $('greet').textContent = greeting();
   $('sky').innerHTML = ART[slotOf(Date.now())];
   const today = history_.filter(r => sameDay(r.at, Date.now()));
+  const gift = `<button class="slot gift ${rwTotal() > 0 ? '' : 'off'}" id="gift"><i>${ART.gift}</i><span id="giftT">${giftText()}</span></button>`;
   $('slots').innerHTML = SLOTS.map(([k, name]) => {
     const l = today.filter(r => slotOf(r.at) === k);
     return `<div class="slot"><i class="${l.length ? 'full' : ''}">${l.length ? mark(l) : ''}</i>${name}</div>`;
-  }).join('');
+  }).join('') + gift;
 }
 
 /* ---------- riwayat ---------- */
@@ -539,9 +619,11 @@ function renderSettings() {
   $('o-limit').textContent = fmt(cfg.limit * 1000);
   $('o-warn').textContent = cfg.warn + ' dtk';
   $('o-stars').textContent = cfg.stars;
+  $('o-reward').textContent = cfg.reward + ' mnt';
+  $('scToggle').textContent = cfg.sc ? 'Aktif' : 'Mati'; $('scToggle').className = cfg.sc ? 'green' : '';
   save('jm-cfg', cfg);
 }
-const range = { limit: [30, 300], warn: [5, 60], stars: [1, 5] };
+const range = { limit: [30, 300], warn: [5, 60], stars: [1, 5], reward: [15, 120] };
 document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => {
   const k = b.dataset.key, [lo, hi] = range[k];
   cfg[k] = Math.max(lo, Math.min(hi, cfg[k] + Number(b.dataset.step))); renderSettings();
@@ -564,6 +646,12 @@ $('finish').onclick = finish;
 $('resultOk').onclick = () => show('home');
 $('toHistory').onclick = () => { renderHistory(); show('history'); };
 $('toSettings').onclick = () => { renderSettings(); show('settings'); };
+$('scToggle').onclick = () => { cfg.sc = !cfg.sc; renderSettings(); };
+$('testSc').onclick = () => callShortcut(10, true);
+$('slots').onclick = e => { if (!e.target.closest('.gift')) return; if (rwTotal() > 0) show('reward'); else ask('Belum ada hadiah', 'Habiskan makan dengan baik dulu, ya.', 'Oke', ''); };
+$('rwGo').onclick = () => rwRun() ? rwPause() : rwStart();
+$('rwBack').onclick = () => show('home');
+$('resultGift').onclick = () => show('reward');
 $('testSound').onclick = () => { sfx.warn(); after(700, 'Suara sudah terdengar.'); };
 $('wipe').onclick = () => ask('Hapus semua riwayat?', 'Data yang dihapus tidak bisa dikembalikan.', 'Hapus', 'Batal', () => { history_ = []; save('jm-history', history_); });
 document.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
@@ -571,7 +659,7 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.datas
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); }
-  else if (S) { if (actx) actx.resume(); keepAwake(); update(); }
+  else { if (actx) actx.resume(); rwCheck(); if (S) { keepAwake(); update(); } }
 });
 
 /* aplikasi tertutup di tengah makan: lanjutkan dalam keadaan jeda */
@@ -583,6 +671,8 @@ if (saved) {
 const openCover = $('dish').onclick;
 $('dish').onclick = () => { openCover(); if (S) setTimeout(runSession, 1100); };
 setInterval(() => { if (S && !document.hidden) { S.seen = Date.now(); save('jm-active', S); } }, 1000);
+
+rwDay(); rwCheck(); setInterval(rwCheck, 500);
 
 /* ukur layar sebenarnya (iPhone sering menghitung 100vh lebih pendek), lalu putar tampilan kalau HP tegak */
 function fit() {
