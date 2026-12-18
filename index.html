@@ -26,11 +26,7 @@
 html{background:#FFF3DC}
 html.blue{background:#BDE9FF}
 /* iPhone tidak menggambar pita sempit di dasar layar (area garis hitam): warnai supaya menyatu dengan tampilan */
-@media (orientation:portrait){
- html.cloth{background:linear-gradient(90deg,#F6C4C0 0 24%,#BDE9FF 24%)}
- html.cloth.warn{background:linear-gradient(90deg,#F6C4C0 0 24%,#FFD93D 24%)}
- html.cloth.late{background:linear-gradient(90deg,#F6C4C0 0 24%,#FF9C86 24%)}
-}
+html.warn{background:#FFD93D}html.late{background:#FF9C86}
 html.dim{background:#736250!important}html.dim.blue{background:#5C5F5C!important}
 html,body{height:100%;overflow:hidden;color:#4A2E1D;font-family:"Fredoka",ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
 button{font:inherit;font-family:inherit;font-weight:700;border:0;border-radius:calc(var(--h) * 4);cursor:pointer;color:#fff;background:#8A6A55;touch-action:manipulation;box-shadow:0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18)}
@@ -149,8 +145,13 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 #detail{position:absolute;inset:0;z-index:4;background:rgba(40,20,5,.65);display:none;align-items:center;justify-content:center}
 #detail.on{display:flex}
 #detail .box{background:#FFF3DC;border-radius:calc(var(--h) * 5);width:82%;max-height:92%;display:flex;flex-direction:column;gap:calc(var(--h) * 2);padding:calc(var(--h) * 3) calc(var(--w) * 2);text-align:center}
-.entry{padding:2vh 1vw;text-align:left;font-size:4.4vh;line-height:1.55}.entry+.entry{border-top:.4vh solid #E7D8BC}.entry b{font-size:5vh}
-#detail h2{font-size:calc(var(--h) * 6)}#detail button{font-size:calc(var(--h) * 5);padding:calc(var(--h) * 2) calc(var(--w) * 6);align-self:center}
+.entry{padding:calc(var(--h) * 2.4) calc(var(--w) * 1);text-align:center}.entry+.entry{border-top:calc(var(--h) * .4) solid #E7D8BC}
+.eh{display:flex;gap:calc(var(--w) * 2);justify-content:center;align-items:baseline;margin-bottom:calc(var(--h) * 2);font-size:calc(var(--h) * 5.4);font-weight:700}
+.eh span{font-size:calc(var(--h) * 4.4)}.eh .ok{color:#2E9E5B}.eh .no{color:#D9412F}
+.es{display:flex;gap:calc(var(--w) * 1)}.es div{flex:1;display:flex;flex-direction:column;align-items:center;gap:calc(var(--h) * .6)}
+.es b{font-size:calc(var(--h) * 4.2);font-weight:700;line-height:1.15}.es span{font-size:calc(var(--h) * 3.4);color:#8A6A55}
+#detail h2{font-size:calc(var(--h) * 7)}#detail button{font-size:calc(var(--h) * 5);padding:calc(var(--h) * 2) calc(var(--w) * 6);align-self:center}
+@media (orientation:portrait){.scene::after,#eat::after{right:calc(var(--w) * 6);border-radius:0 calc(var(--h) * 6) 0 0}}
 </style>
 </head>
 <body>
@@ -246,7 +247,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.8</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.9</p>
   </div>
 </section>
 
@@ -525,7 +526,9 @@ $('historyList').onclick = e => {
   const c = e.target.closest('button.cell'); if (!c) return;
   const l = history_.filter(r => new Date(r.at).toDateString() === c.dataset.day && slotOf(r.at) === c.dataset.slot).sort((a, b) => a.at - b.at);
   $('dTitle').textContent = day(new Date(c.dataset.day));
-  $('dBody').innerHTML = l.map(r => `<div class="entry"><b>Jam ${clock(r.at)} — ${passed(r) ? 'berhasil' : 'belum berhasil'}</b><br>${line(summary([r]))}</div>`).join('');
+  $('dBody').innerHTML = l.map(r => { const m = summary([r]), ok = passed(r);
+    return `<div class="entry"><div class="eh"><b>Jam ${clock(r.at)}</b><span class="${ok ? 'ok' : 'no'}">${ok ? '★ berhasil' : 'belum berhasil'}</span></div><div class="es">` +
+      [['Suapan', m.n], ['Durasi', long(m.total)], ['Tercepat', long(m.min)], ['Terlambat', long(m.max)], ['Rata-rata', long(m.avg)]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('') + '</div></div>'; }).join('');
   $('detail').classList.add('on'); $('dBody').scrollTop = 0;
 };
 $('dClose').onclick = () => $('detail').classList.remove('on');
