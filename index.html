@@ -22,7 +22,16 @@
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg,#FFF3DC);color:#4A2E1D;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+html{background:#FFF3DC}
+html.blue{background:#BDE9FF}
+/* iPhone tidak menggambar pita sempit di dasar layar (area garis hitam): warnai supaya menyatu dengan tampilan */
+@media (orientation:portrait){
+ html.cloth{background:linear-gradient(90deg,#F6C4C0 0 24%,#BDE9FF 24%)}
+ html.cloth.warn{background:linear-gradient(90deg,#F6C4C0 0 24%,#FFD93D 24%)}
+ html.cloth.late{background:linear-gradient(90deg,#F6C4C0 0 24%,#FF9C86 24%)}
+}
+html.dim{background:#736250!important}html.dim.blue{background:#5C5F5C!important}
+html,body{height:100%;overflow:hidden;color:#4A2E1D;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
 button{font:inherit;font-weight:800;border:0;border-radius:calc(var(--h) * 4);cursor:pointer;color:#fff;background:#8A6A55;touch-action:manipulation;box-shadow:0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18)}
 button:active{transform:translateY(calc(var(--h) * .6))}
 button:disabled{opacity:.45}
@@ -239,7 +248,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.6</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.7</p>
   </div>
 </section>
 
@@ -303,7 +312,8 @@ function greeting() {
 function show(id) {
   document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id));
   const blue = ['home', 'eat', 'history'].includes(id), bg = blue ? '#BDE9FF' : '#FFF3DC';
-  document.documentElement.style.setProperty('--bg', bg);
+  const hc = document.documentElement.classList;
+  hc.toggle('blue', blue); hc.toggle('cloth', id === 'home' || id === 'eat'); hc.remove('warn', 'late');
   document.querySelector('meta[name=theme-color]').content = bg;
   if (id === 'home') renderHome();
 }
@@ -362,6 +372,8 @@ function update() {
   $('spoons').textContent = '🥄'.repeat(S.bites.length);
   $('eat').classList.toggle('late', chew && t > S.limit);
   $('eat').classList.toggle('warn', chew && t <= S.limit && t >= S.limit - S.warn);
+  document.documentElement.classList.toggle('late', $('eat').classList.contains('late'));
+  document.documentElement.classList.toggle('warn', $('eat').classList.contains('warn'));
   $('hint').textContent = S.paused ? 'Sedang jeda' : chew ? 'Kunyah sampai habis' : wait ? 'Yuk, suapan pertama' : '';
   const a = $('action');
   const label = S.paused ? 'LANJUT' : chew ? 'TELAN' : wait ? 'SUAP' : 'SUAP<br>LAGI';
@@ -575,14 +587,15 @@ setInterval(() => { if (S && !document.hidden) { S.seen = Date.now(); save('jm-a
 
 /* ukur layar sebenarnya (iPhone sering menghitung 100vh lebih pendek), lalu putar tampilan kalau HP tegak */
 function fit() {
-  const r = $('probe').getBoundingClientRect(), sw = screen.width, sh = screen.height, std = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const r = $('probe').getBoundingClientRect();
   let W = r.width, H = r.height;
-  if (std) { const big = Math.max(sw, sh), small = Math.min(sw, sh); if (H > W) { if (big > H && big - H < 80) H = big; } else if (small > H && small - H < 80) H = small; }
   const port = H > W, a = $('app').style, d = document.documentElement.style;
   d.setProperty('--h', ((port ? W : H) / 100) + 'px'); d.setProperty('--w', ((port ? H : W) / 100) + 'px');
   a.width = (port ? H : W) + 'px'; a.height = (port ? W : H) + 'px';
   a.transformOrigin = '0 0'; a.transform = port ? 'translateX(' + W + 'px) rotate(90deg)' : 'translateZ(0)';
 }
+const dimWatch = () => document.documentElement.classList.toggle('dim', $('modal').classList.contains('on') || $('detail').classList.contains('on'));
+['modal', 'detail'].forEach(i => new MutationObserver(dimWatch).observe($(i), { attributes: true, attributeFilter: ['class'] }));
 fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
