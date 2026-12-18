@@ -15,7 +15,6 @@
 /* selalu mendatar: kalau HP tegak (atau iPhone tidak mau berputar), seluruh tampilan diputar */
 :root{--h:1vh;--w:1vw;--st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left)}
 #probe{position:fixed;inset:0;visibility:hidden;pointer-events:none}
-html,body{background:#BDE9FF}
 #app{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;transform:translateZ(0)}
 @media (orientation:portrait){
  :root{--h:1vw;--w:1vh;--st:0px;--sr:env(safe-area-inset-bottom);--sb:0px;--sl:env(safe-area-inset-top)}
@@ -23,7 +22,7 @@ html,body{background:#BDE9FF}
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#FFF3DC;color:#4A2E1D;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--bg,#FFF3DC);color:#4A2E1D;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
 button{font:inherit;font-weight:800;border:0;border-radius:calc(var(--h) * 4);cursor:pointer;color:#fff;background:#8A6A55;touch-action:manipulation;box-shadow:0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18)}
 button:active{transform:translateY(calc(var(--h) * .6))}
 button:disabled{opacity:.45}
@@ -240,7 +239,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.5</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.6</p>
   </div>
 </section>
 
@@ -303,6 +302,9 @@ function greeting() {
 /* ---------- layar ---------- */
 function show(id) {
   document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id));
+  const blue = ['home', 'eat', 'history'].includes(id), bg = blue ? '#BDE9FF' : '#FFF3DC';
+  document.documentElement.style.setProperty('--bg', bg);
+  document.querySelector('meta[name=theme-color]').content = bg;
   if (id === 'home') renderHome();
 }
 function ask(title, text, yes, no, onYes, onNo) {
@@ -573,7 +575,10 @@ setInterval(() => { if (S && !document.hidden) { S.seen = Date.now(); save('jm-a
 
 /* ukur layar sebenarnya (iPhone sering menghitung 100vh lebih pendek), lalu putar tampilan kalau HP tegak */
 function fit() {
-  const r = $('probe').getBoundingClientRect(), W = r.width, H = r.height, port = H > W, a = $('app').style, d = document.documentElement.style;
+  const r = $('probe').getBoundingClientRect(), sw = screen.width, sh = screen.height, std = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  let W = r.width, H = r.height;
+  if (std) { const big = Math.max(sw, sh), small = Math.min(sw, sh); if (H > W) { if (big > H && big - H < 80) H = big; } else if (small > H && small - H < 80) H = small; }
+  const port = H > W, a = $('app').style, d = document.documentElement.style;
   d.setProperty('--h', ((port ? W : H) / 100) + 'px'); d.setProperty('--w', ((port ? H : W) / 100) + 'px');
   a.width = (port ? H : W) + 'px'; a.height = (port ? W : H) + 'px';
   a.transformOrigin = '0 0'; a.transform = port ? 'translateX(' + W + 'px) rotate(90deg)' : 'translateZ(0)';
