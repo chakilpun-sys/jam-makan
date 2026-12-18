@@ -22,6 +22,7 @@
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:"Fredoka";src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html{background:#FFF3DC}
 html.blue{background:#BDE9FF}
 /* iPhone tidak menggambar pita sempit di dasar layar (area garis hitam): warnai supaya menyatu dengan tampilan */
@@ -31,8 +32,8 @@ html.blue{background:#BDE9FF}
  html.cloth.late{background:linear-gradient(90deg,#F6C4C0 0 24%,#FF9C86 24%)}
 }
 html.dim{background:#736250!important}html.dim.blue{background:#5C5F5C!important}
-html,body{height:100%;overflow:hidden;color:#4A2E1D;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
-button{font:inherit;font-weight:800;border:0;border-radius:calc(var(--h) * 4);cursor:pointer;color:#fff;background:#8A6A55;touch-action:manipulation;box-shadow:0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18)}
+html,body{height:100%;overflow:hidden;color:#4A2E1D;font-family:"Fredoka",ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+button{font:inherit;font-family:inherit;font-weight:700;border:0;border-radius:calc(var(--h) * 4);cursor:pointer;color:#fff;background:#8A6A55;touch-action:manipulation;box-shadow:0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18)}
 button:active{transform:translateY(calc(var(--h) * .6))}
 button:disabled{opacity:.45}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h) * 3);text-align:center;
@@ -102,9 +103,6 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 .scroll{width:100%;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
 .card{background:#fff;border-radius:calc(var(--h) * 3);padding:calc(var(--h) * 2.5) calc(var(--w) * 2);margin:0 auto calc(var(--h) * 2);text-align:left;font-size:calc(var(--h) * 4.3);line-height:1.5}
 .card b{font-size:calc(var(--h) * 4.8)}
-.chips{display:flex;flex-wrap:wrap;gap:calc(var(--h) * 1) calc(var(--w) * 1);justify-content:center}
-.chip{background:#EFE3CB;border-radius:calc(var(--h) * 2);padding:calc(var(--h) * 1) calc(var(--w) * 1.5);font-size:calc(var(--h) * 3.8);font-weight:700}
-.chip.over{background:#FFC9BE}
 .tab{background:#cdbb9c}.tab.sel{background:#F2792B}
 .set{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:calc(var(--h) * 3);padding:calc(var(--h) * 1.5) calc(var(--w) * 2);margin:0 auto calc(var(--h) * 2);width:calc(var(--w) * 80);font-size:calc(var(--h) * 4.8);font-weight:700}
 .set button{font-size:calc(var(--h) * 6);width:calc(var(--h) * 11);height:calc(var(--h) * 11);border-radius:calc(var(--h) * 3)}
@@ -151,6 +149,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 #detail{position:absolute;inset:0;z-index:4;background:rgba(40,20,5,.65);display:none;align-items:center;justify-content:center}
 #detail.on{display:flex}
 #detail .box{background:#FFF3DC;border-radius:calc(var(--h) * 5);width:82%;max-height:92%;display:flex;flex-direction:column;gap:calc(var(--h) * 2);padding:calc(var(--h) * 3) calc(var(--w) * 2);text-align:center}
+.entry{padding:2vh 1vw;text-align:left;font-size:4.4vh;line-height:1.55}.entry+.entry{border-top:.4vh solid #E7D8BC}.entry b{font-size:5vh}
 #detail h2{font-size:calc(var(--h) * 6)}#detail button{font-size:calc(var(--h) * 5);padding:calc(var(--h) * 2) calc(var(--w) * 6);align-self:center}
 </style>
 </head>
@@ -221,7 +220,6 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 <section class="screen" id="result">
   <h2 id="resultTitle"></h2>
   <div class="stats" id="resultStats"></div>
-  <div class="scroll"><div class="chips" id="resultBites"></div></div>
   <button class="small green" id="resultOk">Kembali</button>
 </section>
 
@@ -248,7 +246,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.7</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 1.8</p>
   </div>
 </section>
 
@@ -444,13 +442,11 @@ function summary(list) {
     win: list.filter(passed).length };
 }
 const passed = r => r.bites.filter(x => x > r.limit).length < r.stars;
-const chips = r => r.bites.map((b, i) => `<span class="chip${b > r.limit ? ' over' : ''}">${i + 1}: ${fmt(b)}</span>`).join('');
 function showResult(r) {
   const s = summary([r]), ok = passed(r);
   $('resultTitle').textContent = ok ? '🎉 Hebat! Sekarang boleh nonton' : 'Maaf, sekarang belum boleh nonton';
-  $('resultStats').innerHTML = [['Suapan', s.n], ['Total', long(s.total)], ['Tercepat', long(s.min)], ['Terlama', long(s.max)], ['Rata-rata', long(s.avg)]]
+  $('resultStats').innerHTML = [['Suapan', s.n], ['Durasi', long(s.total)], ['Tercepat', long(s.min)], ['Terlambat', long(s.max)], ['Rata-rata', long(s.avg)]]
     .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
-  $('resultBites').innerHTML = chips(r);
   show('result');
   ok ? sfx.win() : sfx.lose();
   after(1100, ok ? 'Hebat! Sekarang boleh nonton.' : 'Maaf, sekarang belum boleh nonton. Besok coba lagi.');
@@ -497,7 +493,7 @@ function groupName(t) {
 }
 const group = (list, key) => { const g = new Map(); list.forEach(r => { const k = key(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r); }); return g; };
 const bites = l => l.reduce((a, r) => a + r.bites.length, 0);
-const line = s => `${s.n} suapan · total ${long(s.total)}<br>Tercepat ${long(s.min)} · Terlama ${long(s.max)} · Rata-rata ${long(s.avg)}<br>Lewat batas ${s.over} suapan`;
+const line = s => `${s.n} suapan · durasi ${long(s.total)}<br>Tercepat ${long(s.min)} · Terlambat ${long(s.max)} · Rata-rata ${long(s.avg)}`;
 function renderHistory() {
   document.querySelectorAll('.tab').forEach(e => e.classList.toggle('sel', e.dataset.tab === tab));
   const newest = history_.slice().sort((a, b) => b.at - a.at);
@@ -529,7 +525,7 @@ $('historyList').onclick = e => {
   const c = e.target.closest('button.cell'); if (!c) return;
   const l = history_.filter(r => new Date(r.at).toDateString() === c.dataset.day && slotOf(r.at) === c.dataset.slot).sort((a, b) => a.at - b.at);
   $('dTitle').textContent = day(new Date(c.dataset.day));
-  $('dBody').innerHTML = l.map(r => `<div class="card"><b>Jam ${clock(r.at)} — ${passed(r) ? 'berhasil' : 'belum berhasil'}</b><br>${line(summary([r]))}<div class="chips">${chips(r)}</div></div>`).join('');
+  $('dBody').innerHTML = l.map(r => `<div class="entry"><b>Jam ${clock(r.at)} — ${passed(r) ? 'berhasil' : 'belum berhasil'}</b><br>${line(summary([r]))}</div>`).join('');
   $('detail').classList.add('on'); $('dBody').scrollTop = 0;
 };
 $('dClose').onclick = () => $('detail').classList.remove('on');
