@@ -210,3 +210,12 @@ Urutan kerja:
 - Animasi bintang, pembukaan tudung saji, ukuran, font, tema, tata letak, dan perilaku timer tidak diubah pada tahap ini.
 - Pemeriksaan sintaks JavaScript: blok script utama berhasil dikompilasi. Belum ada uji visual runtime di Safari/PWA atau iPhone 11.
 - Service worker dinaikkan ke `jam-makan-v7`.
+
+
+### 2026-12-20 — Rilis aplikasi v2.2 dan penanda versi di layar pembuka
+- Pemilik menetapkan aturan rilis: setiap perubahan aplikasi yang diterbitkan harus menaikkan nomor versi aplikasi. Versi v2.1 dinaikkan menjadi v2.2 pada rilis ini.
+- Layar pembuka kini menampilkan tulisan "Jam Makan v2.2" tepat di bawah ilustrasi tudung saji, sehingga versi terbaru dapat dikenali langsung dari ikon aplikasi tanpa membuka menu pengaturan.
+- Nomor versi di halaman pengaturan juga disamakan menjadi v2.2.
+- Cache service worker dinaikkan dari `jam-makan-v7` ke `jam-makan-v8` agar perangkat mengambil HTML terbaru. Nomor cache teknis tetap terpisah dari nomor versi aplikasi.
+- Perubahan ini hanya menyentuh informasi versi dan penempatannya; mekanisme makan, hadiah, timer, tampilan lain, dan Pintasan iOS tidak diubah.
+- Pemeriksaan statis penanda perubahan dilakukan sebelum penulisan. Belum ada uji visual langsung pada Safari/PWA iPhone 11.
