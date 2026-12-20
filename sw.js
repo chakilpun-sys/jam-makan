@@ -1,5 +1,5 @@
 // Offline: cache berversi agar aplikasi terpasang mengambil versi terbaru.
-const C = 'jam-makan-v2';
+const C = 'jam-makan-v3';
 const PREFIX = 'jam-makan';
 const FILES = ['fredoka.woff2', 'angka-400.woff2', 'angka-700.woff2', './', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 const fresh = u => fetch(u, { cache: 'no-cache' });
