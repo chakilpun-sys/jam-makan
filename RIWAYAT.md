@@ -132,3 +132,10 @@ Urutan kerja:
 - `sw.js`: nama cache dinaikkan menjadi `jam-makan-v3` agar perangkat mengambil `index.html` versi baru.
 - Verifikasi: skrip utama berhasil diparse oleh V8; uji terisolasi fungsi pergantian hari memastikan saldo bank/jeda/timer dihapus dan status peringatan direset. Ini bukan pengujian browser/HP langsung.
 - Commit kode: `75eb40336495f88d3a18af6e90b874d02ca687e0`.
+
+
+### 2026-12-20 — Perangkat sasaran dan integrasi Pintasan iPhone
+- Pemilik menetapkan iPhone 11 milik anak sebagai perangkat sasaran utama. Penyesuaian antarmuka, kompatibilitas, dan pengujian harus mengutamakan Safari/iOS pada iPhone 11.
+- Integrasi Pintasan iOS yang sudah ada wajib dipertahankan. Saat hadiah mulai dijalankan dari aplikasi, fungsi `callShortcut()` memanggil Pintasan bernama `Timer Hadiah` melalui URL `shortcuts://run-shortcut` dengan durasi sebagai input.
+- Fitur ini bukan pekerjaan baru untuk dibuat ulang. Tahap berikutnya adalah memastikan alur tombol hadiah dan timer eksternal tersebut tetap berfungsi pada iPhone 11, termasuk izin/konfirmasi iOS dan perilaku saat aplikasi berpindah ke latar belakang.
+- Jangan menganggap pengujian Android atau desktop mewakili hasil pada perangkat sasaran. Belum ada pengujian langsung pada iPhone 11 yang tercatat.
