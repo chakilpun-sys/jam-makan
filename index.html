@@ -312,7 +312,8 @@ function validSession(v) {
     typeof v.paused === 'boolean' && isNum(v.acc) && v.acc >= 0 &&
     isNum(v.since) && v.since >= 0;
 }
-let cfg = Object.assign({ limit: 60, warn: 15, stars: 3, reward: 60, sc: false }, load('jm-cfg', {}));
+const cfgSaved = load('jm-cfg', {});
+let cfg = Object.assign({ limit: 60, warn: 15, stars: 3, reward: 60, sc: false }, isObj(cfgSaved) ? cfgSaved : {});
 cfg.limit = clamp(cfg.limit, 30, 300, 60);
 cfg.warn = Math.min(clamp(cfg.warn, 5, 60, 15), cfg.limit - 5);
 cfg.stars = clamp(cfg.stars, 1, 5, 3);
@@ -521,7 +522,11 @@ function endSession() {
 
 /* ---------- jatah hadiah ----------
    bank = jatah yang belum disentuh, cur = jatah yang sedang dijeda, endAt = jam berakhir kalau sedang jalan */
-let R = Object.assign({ day: '', bank: 0, cur: 0, endAt: 0, warned: false }, load('jm-reward', {}));
+const rewardSaved = load('jm-reward', {});
+const rewardValid = isObj(rewardSaved) && typeof rewardSaved.day === 'string' &&
+  isNum(rewardSaved.bank) && rewardSaved.bank >= 0 && isNum(rewardSaved.cur) && rewardSaved.cur >= 0 &&
+  isNum(rewardSaved.endAt) && rewardSaved.endAt >= 0 && typeof rewardSaved.warned === 'boolean';
+let R = Object.assign({ day: '', bank: 0, cur: 0, endAt: 0, warned: false }, rewardValid ? rewardSaved : {});
 const jatah = () => cfg.reward * 60000;
 const rwSave = () => save('jm-reward', R);
 const rwRun = () => R.endAt > Date.now() ? R.endAt - Date.now() : 0;
@@ -726,10 +731,13 @@ document.addEventListener('visibilitychange', () => {
 
 /* aplikasi tertutup di tengah makan: lanjutkan dalam keadaan jeda */
 const saved = load('jm-active', null);
-if (saved) {
+if (validSession(saved)) {
   S = saved;
-  if (S.phase === 'chew' && !S.paused) { S.acc += Math.max(0, (S.seen || S.since) - S.since); S.since = 0; S.paused = true; }
+  if (S.phase === 'chew' && !S.paused) { S.acc += Math.max(0, (isNum(S.seen) ? S.seen : S.since) - S.since); S.since = 0; S.paused = true; }
   persistSession();
+} else if (saved !== null) {
+  console.warn('Jam Makan: sesi tersimpan tidak valid, sesi dilewati.');
+  save('jm-active', null);
 }
 const openCover = $('dish').onclick;
 $('dish').onclick = () => { openCover(); if (S) setTimeout(runSession, 1100); };
