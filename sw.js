@@ -1,6 +1,6 @@
 // Cache berversi: worker lama tetap aktif sampai seluruh aset versi baru siap.
-const C = 'jam-makan-v10';
-const FILES = ['fredoka.woff2', 'angka-400.woff2', 'angka-700.woff2', './', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
+const C = 'jam-makan-v11';
+const FILES = ['fredoka.woff2', 'angka-400.woff2', 'angka-700.woff2', './', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png', './audio/book-flip.wav', './audio/book-place.wav', './audio/bell-ding.wav', './audio/glass-clink.wav', './audio/punch-soft.wav', './audio/door-close-1.wav', './audio/door-creak.wav', './audio/cloth-1.wav', './audio/cloth-2.wav'];
 const fresh = u => fetch(u, { cache: 'no-cache' });
 
 self.addEventListener('install', e => e.waitUntil(
