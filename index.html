@@ -283,12 +283,34 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 
 <script>
 const $ = id => document.getElementById(id);
-const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-
-let cfg = Object.assign({ limit: 60, warn: 15, stars: 3, reward: 60, sc: false }, load('jm-cfg', {}));
-let history_ = load('jm-history', []);
+const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const load = (k, d) => { try { const raw = localStorage.getItem(k); if (raw === null) return d; const v = JSON.parse(raw); return v ?? d; } catch (e) { console.warn('Data Jam Makan tidak dapat dibaca:', k, e); return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.error('Data Jam Makan gagal disimpan:', k, e); return false; } };
+const inRange = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
+const nonNegative = v => Number.isFinite(v) && v >= 0;
+const DEFAULT_CFG = { limit: 60, warn: 15, stars: 3, reward: 60, sc: false };
+const rawCfg = load('jm-cfg', {});
+const cfg = {
+  limit: inRange(rawCfg.limit, 30, 300) ? rawCfg.limit : DEFAULT_CFG.limit,
+  warn: inRange(rawCfg.warn, 5, 60) ? rawCfg.warn : DEFAULT_CFG.warn,
+  stars: inRange(rawCfg.stars, 1, 5) ? rawCfg.stars : DEFAULT_CFG.stars,
+  reward: inRange(rawCfg.reward, 15, 120) ? rawCfg.reward : DEFAULT_CFG.reward,
+  sc: typeof rawCfg.sc === 'boolean' ? rawCfg.sc : DEFAULT_CFG.sc
+};
+cfg.warn = Math.min(cfg.warn, cfg.limit - 5);
+const validRecord = r => isObject(r) && Number.isFinite(r.at) && inRange(r.limit, 1000, 300000) &&
+  inRange(r.stars, 1, 5) && Array.isArray(r.bites) && r.bites.length <= 10000 &&
+  r.bites.every(b => inRange(b, 1, 86400000));
+const rawHistory = load('jm-history', []);
+let history_ = Array.isArray(rawHistory) ? rawHistory.filter(validRecord) : [];
+if (!Array.isArray(rawHistory) || history_.length !== rawHistory.length) save('jm-history', history_);
 let S = null;           // sesi yang sedang berjalan
+const validSession = v => isObject(v) && Number.isFinite(v.at) && inRange(v.limit, 1000, 300000) &&
+  inRange(v.warn, 1000, 60000) && inRange(v.stars, 1, 5) && Array.isArray(v.bites) &&
+  v.bites.length <= 10000 && v.bites.every(b => inRange(b, 1, 86400000)) &&
+  ['wait', 'chew', 'ready'].includes(v.phase) && typeof v.paused === 'boolean' &&
+  nonNegative(v.acc) && nonNegative(v.since) && (v.seen === undefined || nonNegative(v.seen));
+const saveActive = () => { if (!S) return save('jm-active', null); S.seen = Date.now(); return save('jm-active', S); };
 let tick = null, lockUntil = 0, wake = null, tab = 'hari';
 
 /* ---------- suara ---------- */
@@ -371,6 +393,7 @@ const long = ms => { const s = Math.round(ms / 1000); return s < 60 ? s + ' dtk'
 
 function startSession() {
   S = { at: Date.now(), limit: cfg.limit * 1000, warn: cfg.warn * 1000, stars: cfg.stars, bites: [], paused: false, phase: 'wait', acc: 0, since: 0 };
+  saveActive();
   runSession();
   say('Selamat makan! Yuk, suapan pertama.');
 }
@@ -432,7 +455,6 @@ function update() {
   if ($('hint').hidden !== !!kind) $('hint').hidden = !!kind;
   if (kind && u.textContent !== kind) u.textContent = kind;
   $('pause').disabled = !chew || S.paused;
-  save('jm-active', S);
 }
 function action() {
   if (!S || Date.now() < lockUntil && !S.paused) return;
@@ -440,7 +462,7 @@ function action() {
   else if (S.phase === 'chew') {
     const t = elapsed(); S.bites.push(t); S.phase = 'ready'; S.since = 0; lockUntil = Date.now() + 3000; t > S.limit ? sfx.sad() : sfx.happy();
   } else { beginBite(); lockUntil = Date.now() + 3000; sfx.tap(); }
-  keepAwake(); update();
+  keepAwake(); update(); saveActive();
 }
 /* Batal TELAN: stopwatch lanjut seolah tombol tidak pernah ditekan.
    Batal SUAP: hanya 10 detik pertama, supaya tidak dipakai mengulang waktu yang sudah lama. */
@@ -450,16 +472,16 @@ function undo() {
   if (kind === 'Batal SUAP') {
     S.phase = S.bites.length ? 'ready' : 'wait'; S.acc = 0; S.since = 0; lockUntil = 0;
     if (window.speechSynthesis) speechSynthesis.cancel();
-    update(); return;
+    update(); saveActive(); return;
   }
   if (kind !== 'Batal TELAN') return;
   const d = S.bites.pop();
   S.phase = 'chew'; S.acc = 0; S.since = Date.now() - d;
-  S.late = d > S.limit; S.warned = d >= S.limit - S.warn; lockUntil = 0; update();
+  S.late = d > S.limit; S.warned = d >= S.limit - S.warn; lockUntil = 0; update(); saveActive();
 }
 function pause() {
   if (!S || S.phase !== 'chew' || S.paused) return;
-  S.acc = elapsed(); S.since = 0; S.paused = true; update();
+  S.acc = elapsed(); S.since = 0; S.paused = true; update(); saveActive();
 }
 function finish() {
   const chew = S.phase === 'chew';
@@ -468,7 +490,7 @@ function finish() {
 /* buang sesi ini tanpa masuk riwayat */
 function cancelMeal() { ask('Batal makan?', 'Catatan makan ini tidak disimpan.', 'Ya', 'Kembali', dropSession); }
 function dropSession() {
-  clearInterval(tick); S = null; save('jm-active', null); letSleep();
+  clearInterval(tick); S = null; saveActive(); letSleep();
   if (window.speechSynthesis) speechSynthesis.cancel();
   show('home');
 }
@@ -477,15 +499,26 @@ function endSession() {
   /* suapan berjalan yang sudah lewat batas tetap dicatat, supaya bintang tidak bisa dihindari */
   if (S.phase === 'chew' && elapsed() > S.limit) S.bites.push(elapsed());
   const rec = { at: S.at, limit: S.limit, stars: S.stars, bites: S.bites };
-  clearInterval(tick); S = null; save('jm-active', null); letSleep();
+  clearInterval(tick); S = null; saveActive(); letSleep();
   if (!rec.bites.length) { show('home'); return; }
-  history_.push(rec); save('jm-history', history_);
+  history_.push(rec);
+  if (!save('jm-history', history_)) {
+    history_.pop();
+    setTimeout(() => ask('Penyimpanan penuh', 'Riwayat makan tidak berhasil disimpan. Ruang penyimpanan browser perlu dikosongkan sebelum menyimpan riwayat berikutnya.', 'Oke', ''), 150);
+  }
   showResult(rec, passed(rec) ? rwAdd() : 0);
 }
 
 /* ---------- jatah hadiah ----------
    bank = jatah yang belum disentuh, cur = jatah yang sedang dijeda, endAt = jam berakhir kalau sedang jalan */
-let R = Object.assign({ day: '', bank: 0, cur: 0, endAt: 0, warned: false }, load('jm-reward', {}));
+const rawReward = load('jm-reward', {});
+let R = {
+  day: typeof rawReward.day === 'string' ? rawReward.day : '',
+  bank: nonNegative(rawReward.bank) ? rawReward.bank : 0,
+  cur: nonNegative(rawReward.cur) ? rawReward.cur : 0,
+  endAt: nonNegative(rawReward.endAt) ? rawReward.endAt : 0,
+  warned: typeof rawReward.warned === 'boolean' ? rawReward.warned : false
+};
 const jatah = () => cfg.reward * 60000;
 const rwSave = () => save('jm-reward', R);
 const rwRun = () => R.endAt > Date.now() ? R.endAt - Date.now() : 0;
@@ -684,19 +717,24 @@ document.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderHistory(); });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); }
+  if (document.hidden) { saveActive(); if (window.speechSynthesis) speechSynthesis.cancel(); }
   else { if (actx) actx.resume(); rwCheck(); if (S) { keepAwake(); update(); } }
 });
+addEventListener('pagehide', saveActive);
 
 /* aplikasi tertutup di tengah makan: lanjutkan dalam keadaan jeda */
 const saved = load('jm-active', null);
-if (saved) {
+if (validSession(saved)) {
   S = saved;
   if (S.phase === 'chew' && !S.paused) { S.acc += Math.max(0, (S.seen || S.since) - S.since); S.since = 0; S.paused = true; }
+  saveActive();
+} else if (saved !== null) {
+  save('jm-active', null);
 }
 const openCover = $('dish').onclick;
 $('dish').onclick = () => { openCover(); if (S) setTimeout(runSession, 1100); };
-setInterval(() => { if (S && !document.hidden) { S.seen = Date.now(); save('jm-active', S); } }, 1000);
+/* checkpoint tiap 5 detik; perubahan tombol tetap langsung disimpan */
+setInterval(() => { if (S && !document.hidden) saveActive(); }, 5000);
 
 rwDay(); rwCheck(); setInterval(rwCheck, 500);
 
