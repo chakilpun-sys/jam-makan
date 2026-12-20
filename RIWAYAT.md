@@ -219,3 +219,13 @@ Urutan kerja:
 - Cache service worker dinaikkan dari `jam-makan-v7` ke `jam-makan-v8` agar perangkat mengambil HTML terbaru. Nomor cache teknis tetap terpisah dari nomor versi aplikasi.
 - Perubahan ini hanya menyentuh informasi versi dan penempatannya; mekanisme makan, hadiah, timer, tampilan lain, dan Pintasan iOS tidak diubah.
 - Pemeriksaan statis penanda perubahan dilakukan sebelum penulisan. Belum ada uji visual langsung pada Safari/PWA iPhone 11.
+
+## 2026-12-20 — Rilis v2.3: pemolesan dan penambahan efek suara
+- Versi aplikasi dinaikkan dari v2.2 ke v2.3; label versi di bawah tudung saji dan pengaturan diperbarui.
+- Sistem nada Web Audio diperhalus dengan envelope lebih lembut, volume puncak lebih rendah, dan karakter suara yang dibedakan.
+- Efek lama dipoles: buka aplikasi, tombol, peringatan, suapan terlambat, hasil berhasil/gagal, dan hadiah berakhir.
+- Efek baru ditambahkan untuk bintang berkurang, bintang kembali, sendok bertambah, dan anak ayam bersorak. Pemicu hanya berjalan saat perubahan terkait terjadi, bukan setiap siklus timer.
+- Tombol “Tes suara” kini mendemonstrasikan efek lama dan baru.
+- Tidak ada perubahan pada aturan suapan, batas waktu, bintang, jatah hadiah, timer, atau pintasan iPhone.
+- Service worker cache dinaikkan ke jam-makan-v9.
+- Verifikasi: JavaScript inline lolos pemeriksaan sintaks sebelum commit; belum diuji langsung pada iPhone 11/Safari. Volume dan karakter suara masih perlu didengar di perangkat.
