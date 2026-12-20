@@ -59,12 +59,12 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 #stars i{font-style:normal;color:#9fb7c4}
 #biteNo{font-size:calc(var(--h) * 5.4);font-weight:900;background:#fff;border-radius:calc(var(--h) * 9);padding:calc(var(--h) * 1) calc(var(--w) * 3)}
 .tools button{font-size:calc(var(--h) * 4.6);padding:calc(var(--h) * 3.4) calc(var(--w) * 2.2);margin-left:calc(var(--w) * 1.4)}
-#undo{font-size:calc(var(--h) * 6);padding:calc(var(--h) * 3.6) calc(var(--w) * 6);border-radius:calc(var(--h) * 9)}
+#undo{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;font-size:calc(var(--h) * 6);padding:calc(var(--h) * 3.6) calc(var(--w) * 6);border-radius:calc(var(--h) * 9)}
 #undo[hidden],#hint[hidden]{display:none}
 .main{flex:1;width:100%;display:flex;align-items:center;min-height:0}
 .side{width:21%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;align-self:stretch}
-#timeBox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
-#time{font-size:min(calc(var(--h) * 52),calc(var(--w) * 25));font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#4A2E1D;
+#timeBox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;position:relative}
+#time{pointer-events:none;font-size:min(calc(var(--h) * 52),calc(var(--w) * 25));font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#4A2E1D;
  -webkit-text-stroke:calc(var(--h) * 2) #fff;paint-order:stroke fill;filter:drop-shadow(0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18))}
 #time.long{font-size:min(calc(var(--h) * 46),calc(var(--w) * 20))}
 #time.old{opacity:.4}
@@ -273,7 +273,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.1 · nama pintasan: Timer Hadiah</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.2 · nama pintasan: Timer Hadiah</p>
   </div>
 </section>
 
