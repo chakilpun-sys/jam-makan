@@ -202,7 +202,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <circle cx="160" cy="31" r="15" fill="#D9412F" stroke="#A84A0C" stroke-width="5"/>
     </g>
   </svg>
-  <p class="app-version">Jam Makan v2.5</p>
+  <p class="app-version">Jam Makan v2.6</p>
 </section>
 
 <section class="screen scene" id="home">
@@ -290,7 +290,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.5 · nama pintasan: Timer Hadiah</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.6 · nama pintasan: Timer Hadiah</p>
   </div>
 </section>
 
@@ -347,7 +347,7 @@ function persistSession() {
 }
 
 /* ---------- suara ---------- */
-let voice = null;
+let actx = null, voice = null;
 function pickVoice() {
   if (!window.speechSynthesis) return;
   const v = speechSynthesis.getVoices().filter(x => /^(id|in)([-_]|$)/i.test(x.lang));
@@ -361,52 +361,28 @@ function say(text) {
   u.lang = 'id-ID'; if (voice) u.voice = voice;
   speechSynthesis.speak(u);
 }
-const SOUND_FILES = {
-  open:       ['book-flip.wav', .42],
-  tap:        ['book-place.wav', .40],
-  warn:       ['cloth-1.wav', .38],
-  late:       ['door-creak.wav', .42],
-  win:        ['bell-ding.wav', .48],
-  lose:       ['door-close-1.wav', .40],
-  happy:      ['glass-clink.wav', .46],
-  sad:        ['punch-soft.wav', .36],
-  end:        ['book-place.wav', .40],
-  starLost:   ['cloth-2.wav', .38],
-  starReturn: ['bell-ding.wav', .48],
-  spoonPop:  ['glass-clink.wav', .42],
-  chickCheer: ['glass-clink.wav', .48]
-};
-const audioPlayers = Object.create(null);
-Object.entries(SOUND_FILES).forEach(([key, setting]) => {
-  const audio = new Audio('./audio/' + setting[0]);
-  audio.preload = 'auto';
-  audio.volume = setting[1];
-  audioPlayers[key] = audio;
-});
-function playSound(key) {
-  const audio = audioPlayers[key];
-  if (!audio) return;
-  try { audio.pause(); } catch (e) {}
-  try { audio.currentTime = 0; } catch (e) {}
-  try {
-    const playing = audio.play();
-    if (playing && typeof playing.catch === 'function') playing.catch(() => {});
-  } catch (e) {}
+function tones(list) {
+  if (!actx) return;
+  if (actx.state !== 'running') actx.resume();
+  list.forEach(([freq, at, dur]) => {
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+  });
 }
 const sfx = {
-  open: () => playSound('open'),
-  tap: () => playSound('tap'),
-  warn: () => playSound('warn'),
-  late: () => playSound('late'),
-  win: () => playSound('win'),
-  lose: () => playSound('lose'),
-  happy: () => playSound('happy'),
-  sad: () => playSound('sad'),
-  end: () => playSound('end'),
-  starLost: () => playSound('starLost'),
-  starReturn: () => playSound('starReturn'),
-  spoonPop: () => playSound('spoonPop'),
-  chickCheer: () => playSound('chickCheer')
+  open:  () => tones([[523, 0, .2], [659, .12, .2], [784, .24, .35]]),
+  tap:   () => tones([[880, 0, .15], [1175, .09, .25]]),
+  warn:  () => tones([[660, 0, .25], [660, .35, .25]]),
+  late:  () => tones([[392, 0, .3], [311, .3, .3], [262, .6, .5]]),
+  win:   () => tones([[523, 0, .2], [659, .15, .2], [784, .3, .2], [1047, .45, .6]]),
+  lose:  () => tones([[440, 0, .35], [349, .3, .6]]),
+  happy: () => tones([[1320, 0, .09], [1760, .1, .09], [1320, .22, .09], [1760, .32, .09], [2093, .44, .22]]),
+  sad:   () => tones([[700, 0, .2], [560, .22, .22], [440, .46, .45]]),
+  end:   () => tones([[784, 0, .25], [659, .3, .25], [523, .6, .5], [784, 1.8, .25], [659, 2.1, .25], [523, 2.4, .5], [784, 3.6, .25], [659, 3.9, .25], [523, 4.2, .7]])
 };
 const after = (ms, text) => setTimeout(() => say(text), ms);
 
@@ -478,7 +454,6 @@ function spoons() {
   }
   if (grew) {
     const all = $('spoons').querySelectorAll('svg'); all[all.length - 1].classList.add('pop');
-    sfx.spoonPop();
   }
 }
 function update() {
@@ -501,8 +476,6 @@ function update() {
       const changed = (lost && i === left) || (restored && i === shownStars);
       return `<span class="star ${live ? 'star-live' : 'star-empty'}${changed ? (lost ? ' star-loss' : ' star-return') : ''}">★</span>`;
     }).join('');
-    if (lost) sfx.starLost();
-    else if (restored) sfx.starReturn();
     shownStars = left;
   }
   $('biteNo').textContent = 'Suapan ' + (S.bites.length + (S.phase === 'ready' ? 0 : 1));
@@ -532,7 +505,7 @@ function action() {
   if (!S || Date.now() < lockUntil && !S.paused) return;
   if (S.paused) { S.paused = false; S.since = Date.now(); }
   else if (S.phase === 'chew') {
-    const t = elapsed(); S.bites.push(t); S.phase = 'ready'; S.since = 0; lockUntil = Date.now() + 3000; if (t > S.limit) sfx.sad(); else { sfx.happy(); sfx.chickCheer(); }
+    const t = elapsed(); S.bites.push(t); S.phase = 'ready'; S.since = 0; lockUntil = Date.now() + 3000; if (t > S.limit) sfx.sad(); else sfx.happy();
   } else { beginBite(); lockUntil = Date.now() + 3000; sfx.tap(); }
   keepAwake(); update(); persistSession();
 }
@@ -762,6 +735,7 @@ document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => {
 $('dish').onclick = () => {
   if ($('cover').classList.contains('open')) return;
   $('cover').classList.add('open');
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
   sfx.open(); say(greeting());          // suara iPhone baru aktif lewat sentuhan pertama
   setTimeout(() => show('home'), 1100);
 };
@@ -780,18 +754,14 @@ $('slots').onclick = e => { if (!e.target.closest('.gift')) return; if (rwTotal(
 $('rwGo').onclick = () => rwRun() ? rwPause() : rwStart();
 $('rwBack').onclick = () => show('home');
 $('resultGift').onclick = () => show('reward');
-$('testSound').onclick = () => {
-  [sfx.open, sfx.tap, sfx.starLost, sfx.starReturn, sfx.spoonPop,
-   sfx.chickCheer, sfx.warn, sfx.late, sfx.win, sfx.lose, sfx.end]
-    .forEach((play, i) => setTimeout(play, i * 900));
-};
+$('testSound').onclick = () => { sfx.warn(); after(700, 'Suara sudah terdengar.'); };
 $('wipe').onclick = () => ask('Hapus semua riwayat?', 'Data yang dihapus tidak bisa dikembalikan.', 'Hapus', 'Batal', () => { history_ = []; save('jm-history', history_); });
 document.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderHistory(); });
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); }
-  else { rwCheck(); if (S) { keepAwake(); update(); } }
+  else { if (actx) actx.resume(); rwCheck(); if (S) { keepAwake(); update(); } }
 });
 
 /* aplikasi tertutup di tengah makan: lanjutkan dalam keadaan jeda */
