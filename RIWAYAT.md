@@ -27,3 +27,13 @@
 - Kebijakan retensi: riwayat lama tidak dihapus otomatis agar data pemilik tidak hilang. Bila penyimpanan perangkat mencapai batas, aplikasi memberi tahu kegagalan simpan; pengelolaan/penghapusan riwayat tetap melalui kontrol pemilik.
 - Pemeriksaan sintaks JavaScript dan uji logika lokal lulus. Belum dilakukan uji pada iPhone/Safari; karena itu perilaku pada perangkat belum terverifikasi. Tidak ada perubahan tampilan, aturan suapan, bintang, hadiah, atau karakter.
 - Pemulihan kode: bila ditemukan masalah, pulihkan `index.html` dari commit sebelum PR #5 atau buat commit perbaikan yang membalikkan perubahan terkait.
+
+## 2026-12-20 — Jeda hadiah membatalkan timer iPhone
+
+- Dasar perubahan: `main` setelah commit `391c68c41e6a3f010c5e0c89cf0f8bd41dd77b4a`.
+- Saat tombol Jeda ditekan, aplikasi menyimpan sisa waktu dan menghentikan hitung mundur internal seperti sebelumnya, lalu memanggil Pintasan iPhone bernama `Batalkan Timer Hadiah`.
+- Tombol Lanjut tetap memakai Pintasan `Timer Hadiah` dan mengirim sisa waktu yang tersimpan sebagai input baru.
+- Perubahan kode hanya pada `index.html`; aturan hadiah dan tampilan tidak diubah.
+- Status: kode sudah masuk langsung ke `main`. Belum diuji pada iPhone. Agar pembatalan timer eksternal bekerja, Pintasan `Batalkan Timer Hadiah` harus sudah dibuat di iPhone dan benar-benar menghentikan timer yang berjalan.
+- Pemulihan: pulihkan `index.html` ke commit sebelum perubahan ini atau buat commit pembalik jika pengujian perangkat menunjukkan masalah.
+
