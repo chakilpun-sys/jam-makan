@@ -109,3 +109,10 @@
 - Baris akses lama tersebut dihapus. Logika penentuan jenis pembatalan, fungsi tombol, timer, dan suara narator tidak diubah.
 - Petunjuk teks di bawah timer tetap dihapus.
 - Perubahan kode diterapkan langsung ke `main`. Sumber diperiksa; belum diuji pada Safari/PWA iPhone 11.
+
+## 2026-12-20 — Cache baru untuk memuat perbaikan label tombol Batal
+- Setelah perbaikan label tombol Batal diterapkan, pemilik melaporkan tampilan di aplikasi masih sama.
+- Pemeriksaan menunjukkan aplikasi terpasang masih menggunakan revisi cache `jam-makan-v2.2-cache3`; revisi tersebut belum diganti setelah perubahan `index.html` terakhir.
+- Nama cache dinaikkan menjadi `jam-makan-v2.2-cache4` agar service worker mengambil ulang aset terbaru dan membersihkan cache lama saat aktivasi.
+- Nomor versi aplikasi tetap 2.2. Data hadiah, pengaturan, dan riwayat tidak diubah.
+- Kode sumber sudah diperbarui di `main`; aktivasi cache dan tampilan tombol di iPhone masih perlu diuji.
