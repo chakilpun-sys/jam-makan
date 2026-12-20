@@ -530,13 +530,17 @@ function callShortcut(sec, test) {
   if (!cfg.sc && !test) return;
   setTimeout(() => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Timer Hadiah') + '&input=text&text=' + sec; }, 200);
 }
+function cancelRewardShortcut() {
+  if (!cfg.sc) return;
+  setTimeout(() => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Batalkan Timer Hadiah'); }, 200);
+}
 function rwStart() {
   rwDay(); if (rwRun()) return;
   if (R.cur <= 0) { if (R.bank <= 0) return; const slice = Math.min(R.bank, jatah()); R.bank -= slice; R.cur = slice; }
   R.endAt = Date.now() + R.cur; R.cur = 0; R.warned = false; rwSave(); sfx.tap(); rwRender();
   callShortcut(Math.round((R.endAt - Date.now()) / 1000));
 }
-function rwPause() { const left = rwRun(); if (!left) return; R.cur = left; R.endAt = 0; rwSave(); sfx.tap(); rwRender(); }
+function rwPause() { const left = rwRun(); if (!left) return; R.cur = left; R.endAt = 0; rwSave(); sfx.tap(); rwRender(); cancelRewardShortcut(); }
 function rwRender() {
   rwDay();
   const run = rwRun(), go = $('rwGo');
