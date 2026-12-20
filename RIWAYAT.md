@@ -34,7 +34,7 @@
 - Saat tombol Jeda ditekan, aplikasi menyimpan sisa waktu dan menghentikan hitung mundur internal seperti sebelumnya, lalu memanggil Pintasan iPhone bernama `Batalkan Timer Hadiah`.
 - Tombol Lanjut tetap memakai Pintasan `Timer Hadiah` dan mengirim sisa waktu yang tersimpan sebagai input baru.
 - Perubahan kode hanya pada `index.html`; aturan hadiah dan tampilan tidak diubah.
-- Status: kode sudah masuk langsung ke `main`. Belum diuji pada iPhone. Agar pembatalan timer eksternal bekerja, Pintasan `Batalkan Timer Hadiah` harus sudah dibuat di iPhone dan benar-benar menghentikan timer yang berjalan.
+- Status: kode sudah masuk langsung ke `main`. Belum diuji pada iPhone. Pintasan `Batalkan Timer Hadiah` sudah dikonfirmasi pemilik tersedia di iPhone.
 - Pemulihan: pulihkan `index.html` ke commit sebelum perubahan ini atau buat commit pembalik jika pengujian perangkat menunjukkan masalah.
 
 ## 2026-12-20 — Informasi versi di layar tudung saji
@@ -44,3 +44,11 @@
 - Tidak mengubah fungsi, aturan makan, hadiah, atau tampilan layar lain.
 - Perubahan masuk langsung ke `main`. Verifikasi sumber dilakukan setelah commit; belum diuji pada iPhone/Safari.
 
+## 2026-12-20 — Pembaruan cache aplikasi terpasang
+
+- Gejala: label versi baru terlihat di Safari, tetapi belum terlihat saat aplikasi Jam Makan dibuka dari ikon layar utama iPhone.
+- Penyebab yang ditangani: service worker memakai nama cache tetap dan pencarian cache global, sehingga aplikasi terpasang berpotensi tetap membaca aset dari cache lama.
+- Service worker kini memakai cache bernama `jam-makan-v2`, hanya membaca cache aktif tersebut, dan menghapus cache lama dengan awalan `jam-makan` saat aktivasi versi baru.
+- Tidak mengubah `index.html`, data localStorage, riwayat, pengaturan, aturan makan, atau hadiah.
+- Status: perubahan masuk ke `main`; perlu menunggu deployment GitHub Pages dan memeriksa pembaruan pada aplikasi iPhone. Belum diuji pada perangkat.
+- Pemulihan: pulihkan `sw.js` ke versi sebelumnya jika pembaruan service worker menimbulkan masalah; data aplikasi tidak disentuh oleh perubahan ini.
