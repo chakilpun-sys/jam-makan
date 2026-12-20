@@ -191,3 +191,12 @@ Urutan kerja:
 - Commit `sw.js`: 917a8e93062a4ab99a0baa061d8f9c27131ff665.
 - Tahap berikutnya: poles respons animasi karakter ayam, tombol SUAP/TELAN, sendok, dan transisi pembuka; setelah tahap visual diuji, lanjutkan pembenahan efek suara.
 
+
+
+### 2026-12-20 — Pemolesan tampilan saat hadiah berakhir (tahap visual 2)
+- Pemilik meminta tampilan ketika durasi hadiah habis dibuat lebih ramah untuk anak, bersamaan dengan kelanjutan pemolesan animasi.
+- Dialog generik saat hadiah berakhir kini memakai tampilan khusus: latar biru lembut, panel krem berbingkai kuning, karakter anak ayam dengan gerakan ringan, teks yang lebih bersahabat, dan tombol konfirmasi yang lebih jelas.
+- Pesan membedakan kondisi ketika masih ada saldo hadiah untuk kesempatan berikutnya dan ketika seluruh hadiah sudah habis. Tidak mengubah saldo, batas akumulasi, timer, aturan hadiah, atau keputusan orang tua.
+- Dialog umum lain tetap menggunakan tampilan semula; penanda gaya khusus dibersihkan ketika dialog ditutup atau dialog lain dibuka.
+- Service worker dinaikkan ke `jam-makan-v6` agar perangkat mengambil HTML terbaru.
+- Pemeriksaan sintaks JavaScript: blok script utama berhasil dikompilasi setelah perubahan. Belum diuji secara visual di Safari/PWA atau iPhone 11.
