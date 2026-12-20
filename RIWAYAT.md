@@ -200,3 +200,13 @@ Urutan kerja:
 - Dialog umum lain tetap menggunakan tampilan semula; penanda gaya khusus dibersihkan ketika dialog ditutup atau dialog lain dibuka.
 - Service worker dinaikkan ke `jam-makan-v6` agar perangkat mengambil HTML terbaru.
 - Pemeriksaan sintaks JavaScript: blok script utama berhasil dikompilasi setelah perubahan. Belum diuji secara visual di Safari/PWA atau iPhone 11.
+
+
+### 2026-12-20 — Pemolesan animasi karakter, tombol, dan sendok (tahap visual 3)
+- Melanjutkan pemolesan visual yang telah disetujui pemilik tanpa menambah fitur atau mengubah mekanisme makan.
+- Respons tombol dibuat lebih halus saat disentuh; tombol SUAP/TELAN juga mendapat transisi warna dan tekanan yang lebih jelas.
+- Gerakan kepala anak ayam saat mengunyah dibuat lebih lembut dan teratur; gerakan melompat serta kepakan sayap saat berhasil menelan dibuat lebih hidup tetapi tetap singkat.
+- Sendok baru mendapat gerakan muncul dengan sedikit putaran dan pantulan. Animasi tetap dipicu hanya ketika jumlah suapan bertambah.
+- Animasi bintang, pembukaan tudung saji, ukuran, font, tema, tata letak, dan perilaku timer tidak diubah pada tahap ini.
+- Pemeriksaan sintaks JavaScript: blok script utama berhasil dikompilasi. Belum ada uji visual runtime di Safari/PWA atau iPhone 11.
+- Service worker dinaikkan ke `jam-makan-v7`.
