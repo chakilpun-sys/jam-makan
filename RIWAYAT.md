@@ -179,3 +179,15 @@ Urutan kerja:
 - Fitur yang masih bergantung pada runtime iOS: pemanggilan URL scheme `shortcuts://`, Shortcut pembatal timer yang dibuat pengguna, izin/konfirmasi iOS, Wake Lock, Speech Synthesis, audio Web Audio, rotasi layar, safe-area, dan pemulihan setelah aplikasi benar-benar ditutup. Pemeriksaan source code tidak dapat membuktikan semua ini berjalan di perangkat.
 - Tidak ditemukan alasan kuat untuk mengubah mekanisme makan, bintang, atau hadiah berdasarkan audit statis ini. Tidak ada perubahan pada `index.html`, `sw.js`, atau `manifest.json` dalam tahap audit.
 - Status: audit statis selesai; belum ada uji runtime pada Safari/PWA iPhone 11. Pengujian gabungan seluruh alur Jam Makan dan Shortcut tetap menjadi gerbang verifikasi berikutnya.
+
+### 2026-12-20 — Pemolesan animasi bintang (tahap visual 1)
+- Pemilik menyetujui pemolesan animasi dan efek suara yang sudah ada; seluruh aturan makan, perhitungan bintang, hadiah, tata letak, tema, dan font tetap dipertahankan.
+- Perubahan pertama dipusatkan pada indikator bintang di layar makan: ketika bintang berkurang, bintang yang terdampak membesar sebentar, berubah warna, lalu menjadi abu-abu. Jika tindakan TELAN dibatalkan dan bintang kembali, bintang tersebut muncul dengan animasi pulih singkat.
+- Animasi hanya dipicu ketika jumlah bintang berubah, bukan setiap pembaruan timer 200 ms. Ini menghindari animasi berulang dan pekerjaan DOM yang tidak perlu.
+- Tidak mengubah nilai atau aturan bintang; hanya presentasi visual.
+- Pemeriksaan JavaScript: blok script berhasil dikompilasi tanpa kesalahan sintaks setelah perubahan. Belum diuji di Safari/PWA atau iPhone 11.
+- Service worker dinaikkan ke cache `jam-makan-v5` agar perangkat mengambil aset HTML terbaru.
+- Commit `index.html`: 92bf383765d85152193f0d93b47cd87bed2370fd.
+- Commit `sw.js`: 917a8e93062a4ab99a0baa061d8f9c27131ff665.
+- Tahap berikutnya: poles respons animasi karakter ayam, tombol SUAP/TELAN, sendok, dan transisi pembuka; setelah tahap visual diuji, lanjutkan pembenahan efek suara.
+
