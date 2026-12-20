@@ -55,8 +55,13 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 #eat.late{background-color:#FF9C86}
 #eat button{border:calc(var(--h) * .8) solid #fff;background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 55%)}
 .top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:calc(var(--w) * 2)}
-#stars{font-size:calc(var(--h) * 11);line-height:1;letter-spacing:calc(var(--w) * .6);color:#FFB800;-webkit-text-stroke:calc(var(--h) * .5) #fff;filter:drop-shadow(0 calc(var(--h) * .6) 0 rgba(0,0,0,.2))}
-#stars i{font-style:normal;color:#9fb7c4}
+#stars{display:flex;gap:calc(var(--w) * .6);font-size:calc(var(--h) * 11);line-height:1;color:#FFB800;-webkit-text-stroke:calc(var(--h) * .5) #fff;filter:drop-shadow(0 calc(var(--h) * .6) 0 rgba(0,0,0,.2))}
+#stars .star{display:inline-block;font-style:normal}
+#stars .star.empty{color:#9fb7c4}
+#stars .star.lost{animation:starLost .48s ease-out}
+#stars .star.gain{animation:starGain .52s cubic-bezier(.2,1.7,.4,1)}
+@keyframes starLost{0%{transform:scale(1.35) rotate(0);color:#FFB800}45%{transform:scale(1.55) rotate(24deg);color:#F2792B}100%{transform:scale(.82) rotate(-12deg);color:#9fb7c4}}
+@keyframes starGain{0%{transform:scale(.25) rotate(-35deg);opacity:.25}65%{transform:scale(1.35) rotate(12deg)}100%{transform:scale(1) rotate(0);opacity:1}}
 #biteNo{font-size:calc(var(--h) * 5.4);font-weight:900;background:#fff;border-radius:calc(var(--h) * 9);padding:calc(var(--h) * 1) calc(var(--w) * 3)}
 .tools button{font-size:calc(var(--h) * 4.6);padding:calc(var(--h) * 3.4) calc(var(--w) * 2.2);margin-left:calc(var(--w) * 1.4)}
 #undo{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;font-size:calc(var(--h) * 6);padding:calc(var(--h) * 3.6) calc(var(--w) * 6);border-radius:calc(var(--h) * 9)}
@@ -73,20 +78,27 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 #spoons{min-height:calc(var(--h) * 8);max-width:96%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--h) * .2) calc(var(--h) * 2.2);line-height:1}
 #spoons .g{display:flex}
 #spoons svg{display:block;height:calc(var(--h) * var(--sp,8.5));width:calc(var(--h) * var(--sp,8.5) * .42);margin:0 calc(var(--h) * .35);overflow:visible}
-#spoons svg.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pop{0%{transform:scale(.2) translateY(calc(var(--h) * -8));opacity:0}100%{transform:none;opacity:1}}
+#spoons svg.pop{animation:pop .52s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.15) translateY(calc(var(--h) * -9));opacity:0}65%{transform:scale(1.16) translateY(0)}100%{transform:scale(1);opacity:1}}
 /* anak ayam */
-#chick{width:100%;max-height:calc(var(--h) * 52);overflow:visible;margin-bottom:calc(var(--h) * 3)}
+#chick{width:100%;max-height:calc(var(--h) * 52);overflow:visible;margin-bottom:calc(var(--h) * 3);transform-origin:50% 85%}
 #chick .head,#chick .wingL,#chick .wingR{transform-box:fill-box}
 #chick .head{transform-origin:50% 90%}
 #chick .wingL{transform-origin:90% 20%}#chick .wingR{transform-origin:10% 20%}
 #chick .shut,#chick .zzz{display:none}
-#chick.chew .head{animation:peck 1s ease-in-out infinite}
-#chick.cheer{animation:hop .5s ease-in-out 4}
-#chick.cheer .wingL{animation:flapL .25s ease-in-out 8}
-#chick.cheer .wingR{animation:flapR .25s ease-in-out 8}
+#chick:not(.chew):not(.cheer):not(.sleepy){animation:idleBob 2.8s ease-in-out infinite}
+#chick.chew .head{animation:peck .9s ease-in-out infinite}
+#chick.cheer{animation:hop .48s cubic-bezier(.3,.7,.3,1) 4}
+#chick.cheer .wingL{animation:flapL .24s ease-in-out 8}
+#chick.cheer .wingR{animation:flapR .24s ease-in-out 8}
+#chick.sleepy{animation:sleepBob 2.8s ease-in-out infinite}
 #chick.sleepy .open{display:none}#chick.sleepy .shut,#chick.sleepy .zzz{display:inline}
 #chick.sleepy .head{transform:rotate(14deg)}
+#action{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+#action:active{transform:scale(.92);filter:brightness(1.12);box-shadow:0 calc(var(--h) * .3) 0 rgba(0,0,0,.16)}
+#lid{transform-origin:50% 100%}
+@keyframes idleBob{50%{transform:translateY(calc(var(--h) * -1.2))}}
+@keyframes sleepBob{50%{transform:translateY(calc(var(--h) * .7)) rotate(1deg)}}
 @keyframes peck{50%{transform:translateY(9px) rotate(-7deg)}}
 @keyframes hop{50%{transform:translateY(calc(var(--h) * -6))}}
 @keyframes flapL{50%{transform:rotate(55deg)}}
@@ -97,6 +109,14 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 #modal .box{background:#fff;border-radius:calc(var(--h) * 5);padding:calc(var(--h) * 5) calc(var(--w) * 5);max-width:calc(var(--w) * 88);text-align:center;display:flex;flex-direction:column;gap:calc(var(--h) * 4)}
 #modal h2{font-size:calc(var(--h) * 8)}#modal p{font-size:calc(var(--h) * 4.6)}
 #modal button{font-size:calc(var(--h) * 7);padding:calc(var(--h) * 3) calc(var(--w) * 6)}
+/* popup hadiah bergambar agar mudah dipahami anak */
+#giftModal{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(40,20,5,.68)}
+#giftModal.on{display:flex}
+#giftModal .gift-box{width:min(76vw,calc(var(--h) * 112));max-height:88%;padding:calc(var(--h) * 3) calc(var(--w) * 4);border-radius:calc(var(--h) * 6);background:#FFFDF5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h) * 2);box-shadow:0 calc(var(--h) * 2) 0 rgba(0,0,0,.18);animation:giftAppear .38s cubic-bezier(.2,1.5,.4,1)}
+#giftModal svg{width:100%;height:calc(var(--h) * 48);max-height:54vh;overflow:visible}
+#giftModal button{font-size:calc(var(--h) * 6);padding:calc(var(--h) * 2) calc(var(--w) * 9);min-width:calc(var(--w) * 22)}
+#giftModal .gift-scene[hidden]{display:none}
+@keyframes giftAppear{0%{transform:scale(.72) translateY(calc(var(--h) * 4));opacity:0}100%{transform:scale(1);opacity:1}}
 /* hasil dan riwayat */
 .stats{display:flex;gap:calc(var(--w) * 2);justify-content:center;width:100%}
 .stat{background:#fff;border-radius:calc(var(--h) * 3);padding:calc(var(--h) * 2.5) calc(var(--w) * 1.5);flex:1;max-width:calc(var(--w) * 19)}
@@ -280,6 +300,51 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 
 <div id="detail"><div class="box"><h2 id="dTitle"></h2><div class="scroll" id="dBody"></div><button class="green" id="dClose">Tutup</button></div></div>
 <div id="modal"><div class="box"><h2 id="mTitle"></h2><p id="mText"></p><div class="row"><button class="green" id="mYes">Ya</button><button id="mNo">Belum</button></div></div></div>
+<div id="giftModal" role="dialog" aria-modal="true" aria-label="Hadiah">
+  <div class="gift-box">
+    <div class="gift-scene" id="giftEmpty">
+      <svg viewBox="0 0 360 210" aria-hidden="true">
+        <ellipse cx="180" cy="192" rx="150" ry="12" fill="#E8DCC7"/>
+        <g transform="translate(14 0)">
+          <ellipse cx="78" cy="151" rx="49" ry="38" fill="#FFD23F" stroke="#B97A00" stroke-width="4"/>
+          <circle cx="78" cy="91" r="43" fill="#FFDC5C" stroke="#B97A00" stroke-width="4"/>
+          <path d="M54 88q8-12 16 0M88 88q8-12 16 0" fill="none" stroke="#3A2415" stroke-width="5" stroke-linecap="round"/>
+          <path d="M70 104l8 8 8-8" fill="#FF9416" stroke="#B96000" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M54 50q-7-22 10-13q8-19 18-2q17-6 11 15" fill="#FF5A4E" stroke="#B93226" stroke-width="3"/>
+          <circle cx="44" cy="111" r="7" fill="#FF9D7A"/><circle cx="112" cy="111" r="7" fill="#FF9D7A"/>
+        </g>
+        <g transform="translate(190 83)">
+          <path d="M0 42h130v78H0z" fill="#4E9BE8" stroke="#286BB0" stroke-width="5"/>
+          <path d="M54 42h22v78H54z" fill="#FFD23D"/>
+          <path d="M-7 27h144v25H-7z" rx="5" fill="#68B9F2" stroke="#286BB0" stroke-width="5"/>
+          <path d="M65 27C14 5 30-20 58 1q7 6 7 26m0 0C115 5 101-20 73 1q-8 7-8 26" fill="#FF5A4E" stroke="#B93226" stroke-width="4"/>
+          <path d="M12 65l12 12m0-12L12 77m92-12l12 12m0-12l-12 12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="gift-scene" id="giftExpired" hidden>
+      <svg viewBox="0 0 360 210" aria-hidden="true">
+        <ellipse cx="180" cy="192" rx="150" ry="12" fill="#E8DCC7"/>
+        <g transform="translate(8 20)">
+          <ellipse cx="84" cy="145" rx="53" ry="37" fill="#FFD23F" stroke="#B97A00" stroke-width="4"/>
+          <circle cx="84" cy="91" r="45" fill="#FFDC5C" stroke="#B97A00" stroke-width="4"/>
+          <path d="M56 90q11 9 22 0m18 0q11 9 22 0" fill="none" stroke="#3A2415" stroke-width="5" stroke-linecap="round"/>
+          <path d="M75 108l9 7 9-7" fill="#FF9416" stroke="#B96000" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M57 48q-7-20 10-12q8-18 18-2q17-6 11 15" fill="#FF5A4E" stroke="#B93226" stroke-width="3"/>
+          <text x="133" y="50" font-size="28" font-weight="900" fill="#4A2E1D">Zz</text>
+        </g>
+        <g transform="translate(207 66)">
+          <rect x="0" y="0" width="130" height="91" rx="12" fill="#4A2E1D"/>
+          <rect x="8" y="8" width="114" height="74" rx="7" fill="#BDE9FF"/>
+          <path d="M65 91v21m-25 5h50" stroke="#4A2E1D" stroke-width="8" stroke-linecap="round"/>
+          <path d="M42 29l46 32m0-32L42 61" stroke="#D9412F" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="65" cy="46" r="36" fill="none" stroke="#D9412F" stroke-width="6"/>
+        </g>
+      </svg>
+    </div>
+    <button class="green" id="giftOk">Oke</button>
+  </div>
+</div>
 </div>
 
 <script>
@@ -306,6 +371,7 @@ const rawHistory = load('jm-history', []);
 let history_ = Array.isArray(rawHistory) ? rawHistory.filter(validRecord) : [];
 if (!Array.isArray(rawHistory) || history_.length !== rawHistory.length) save('jm-history', history_);
 let S = null;           // sesi yang sedang berjalan
+let starDisplay = null;  // jumlah bintang yang terakhir digambar
 const validSession = v => isObject(v) && Number.isFinite(v.at) && inRange(v.limit, 1000, 300000) &&
   inRange(v.warn, 1000, 60000) && inRange(v.stars, 1, 5) && Array.isArray(v.bites) &&
   v.bites.length <= 10000 && v.bites.every(b => inRange(b, 0, 86400000)) &&
@@ -393,6 +459,7 @@ const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) +
 const long = ms => { const s = Math.round(ms / 1000); return s < 60 ? s + ' dtk' : Math.floor(s / 60) + ' mnt ' + (s % 60) + ' dtk'; };
 
 function startSession() {
+  starDisplay = null;
   S = { at: Date.now(), limit: cfg.limit * 1000, warn: cfg.warn * 1000, stars: cfg.stars, bites: [], paused: false, phase: 'wait', acc: 0, since: 0 };
   saveActive();
   runSession();
@@ -433,7 +500,14 @@ function update() {
     }
   }
   const over = overCount(), left = Math.max(0, S.stars - over);
-  $('stars').innerHTML = '★'.repeat(left) + '<i>' + '★'.repeat(S.stars - left) + '</i>';
+  if (starDisplay !== left) {
+    const prev = starDisplay;
+    $('stars').innerHTML = Array.from({length:S.stars}, (_,i) => {
+      const full = i < left, lost = prev !== null && !full && i < prev, gain = prev !== null && full && i >= prev;
+      return '<span class="star ' + (full ? 'full' : 'empty') + (lost ? ' lost' : gain ? ' gain' : '') + '">★</span>';
+    }).join('');
+    starDisplay = left;
+  }
   $('biteNo').textContent = 'Suapan ' + (S.bites.length + (S.phase === 'ready' ? 0 : 1));
   $('time').textContent = fmt(t);
   $('time').classList.toggle('long', fmt(t).length > 4);
@@ -555,10 +629,14 @@ function rwRender() {
   $('rwSub').textContent = tot > 0 ? 'Sisa hadiah hari ini: ' + Math.ceil(tot / 60000) + ' menit' : 'Makan sampai lulus dulu, ya.';
 }
 const giftText = () => { const run = rwRun(); if (run) return fmtUp(run); if (R.cur > 0) return fmtUp(R.cur); return R.bank > 0 ? Math.round(Math.min(R.bank, jatah()) / 60000) + ' mnt' : 'Hadiah'; };
+function showGiftPopup(kind) {
+  $('giftEmpty').hidden = kind !== 'empty';
+  $('giftExpired').hidden = kind !== 'expired';
+  $('giftModal').classList.add('on');
+}
 function rwEnd() {
-  const more = R.bank + R.cur > 0;
   sfx.end(); after(900, 'Waktu hadiah habis. Saatnya berhenti main, ya.');
-  ask('Waktu hadiah habis!', more ? 'Masih ada hadiah untuk nanti.' : 'Saatnya berhenti main HP atau nonton TV.', 'Oke', '');
+  showGiftPopup('expired');
 }
 function rwCheck() {
   rwDay();
@@ -712,7 +790,8 @@ $('toHistory').onclick = () => { renderHistory(); show('history'); };
 $('toSettings').onclick = () => { renderSettings(); show('settings'); };
 $('scToggle').onclick = () => { cfg.sc = !cfg.sc; renderSettings(); };
 $('testSc').onclick = () => callShortcut(10, true);
-$('slots').onclick = e => { if (!e.target.closest('.gift')) return; if (rwTotal() > 0) show('reward'); else ask('Belum ada hadiah', 'Habiskan makan dengan baik dulu, ya.', 'Oke', ''); };
+$('slots').onclick = e => { if (!e.target.closest('.gift')) return; if (rwTotal() > 0) show('reward'); else showGiftPopup('empty'); };
+$('giftOk').onclick = () => $('giftModal').classList.remove('on');
 $('rwGo').onclick = () => rwRun() ? rwPause() : rwStart();
 $('rwBack').onclick = () => show('home');
 $('resultGift').onclick = () => show('reward');
@@ -752,8 +831,8 @@ function fit() {
   a.width = (port ? H : W) + 'px'; a.height = (port ? W : H) + 'px';
   a.transformOrigin = '0 0'; a.transform = port ? 'translateX(' + W + 'px) rotate(90deg)' : 'translateZ(0)';
 }
-const dimWatch = () => document.documentElement.classList.toggle('dim', $('modal').classList.contains('on') || $('detail').classList.contains('on'));
-['modal', 'detail'].forEach(i => new MutationObserver(dimWatch).observe($(i), { attributes: true, attributeFilter: ['class'] }));
+const dimWatch = () => document.documentElement.classList.toggle('dim', $('modal').classList.contains('on') || $('detail').classList.contains('on') || $('giftModal').classList.contains('on'));
+['modal', 'detail', 'giftModal'].forEach(i => new MutationObserver(dimWatch).observe($(i), { attributes: true, attributeFilter: ['class'] }));
 fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
