@@ -44,6 +44,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 .big{font-size:calc(var(--h) * 12);padding:calc(var(--h) * 7) calc(var(--w) * 10)}
 .row{display:flex;gap:calc(var(--w) * 3);align-items:center;justify-content:center;flex-wrap:wrap}
 #cover svg{height:calc(var(--h) * 66);cursor:pointer}
+#cover .app-version{font-size:calc(var(--h) * 3.8);font-weight:700;color:#8A6A55;background:rgba(255,255,255,.72);padding:calc(var(--h) * .8) calc(var(--w) * 3);border-radius:calc(var(--h) * 5);letter-spacing:.04em}
 #lid{transition:transform .9s cubic-bezier(.4,-.3,.4,1),opacity .9s}
 #cover.open #lid{transform:translateY(-190px) rotate(-14deg);opacity:0}
 /* layar makan: angka jadi pusat perhatian */
@@ -201,6 +202,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <circle cx="160" cy="31" r="15" fill="#D9412F" stroke="#A84A0C" stroke-width="5"/>
     </g>
   </svg>
+  <p class="app-version">Jam Makan v2.2</p>
 </section>
 
 <section class="screen scene" id="home">
@@ -288,7 +290,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.1 · nama pintasan: Timer Hadiah</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.2 · nama pintasan: Timer Hadiah</p>
   </div>
 </section>
 
