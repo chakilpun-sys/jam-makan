@@ -56,7 +56,12 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 #eat button{border:calc(var(--h) * .8) solid #fff;background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 55%)}
 .top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:calc(var(--w) * 2)}
 #stars{font-size:calc(var(--h) * 11);line-height:1;letter-spacing:calc(var(--w) * .6);color:#FFB800;-webkit-text-stroke:calc(var(--h) * .5) #fff;filter:drop-shadow(0 calc(var(--h) * .6) 0 rgba(0,0,0,.2))}
-#stars i{font-style:normal;color:#9fb7c4}
+#stars .star{display:inline-block;font-style:normal;transform-origin:50% 60%}
+#stars .star-empty{color:#9fb7c4}
+#stars .star-loss{animation:starLoss .48s cubic-bezier(.2,.8,.3,1) both}
+#stars .star-return{animation:starReturn .38s cubic-bezier(.2,1.5,.5,1) both}
+@keyframes starLoss{0%{color:#FFB800;transform:scale(1) rotate(0)}35%{color:#FF8A3D;transform:scale(1.35) rotate(18deg)}100%{color:#9fb7c4;transform:scale(.82) rotate(-12deg)}}
+@keyframes starReturn{0%{transform:scale(.55) rotate(-18deg)}70%{transform:scale(1.28) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
 #biteNo{font-size:calc(var(--h) * 5.4);font-weight:900;background:#fff;border-radius:calc(var(--h) * 9);padding:calc(var(--h) * 1) calc(var(--w) * 3)}
 .tools button{font-size:calc(var(--h) * 4.6);padding:calc(var(--h) * 3.4) calc(var(--w) * 2.2);margin-left:calc(var(--w) * 1.4)}
 #undo{font-size:calc(var(--h) * 6);padding:calc(var(--h) * 3.6) calc(var(--w) * 6);border-radius:calc(var(--h) * 9)}
@@ -408,6 +413,7 @@ const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) +
 const long = ms => { const s = Math.round(ms / 1000); return s < 60 ? s + ' dtk' : Math.floor(s / 60) + ' mnt ' + (s % 60) + ' dtk'; };
 
 function startSession() {
+  shownStars = null;
   S = { at: Date.now(), limit: cfg.limit * 1000, warn: cfg.warn * 1000, stars: cfg.stars, bites: [], paused: false, phase: 'wait', acc: 0, since: 0 };
   runSession();
   say('Selamat makan! Yuk, suapan pertama.');
@@ -417,7 +423,7 @@ function runSession() {
   show('eat'); keepAwake();
   clearInterval(tick); tick = setInterval(update, 200); update(); persistSession();
 }
-let spoonN = -1;
+let spoonN = -1, shownStars = null;
 function spoons() {
   const n = S.bites.length; if (n === spoonN) return;
   const grew = n === spoonN + 1 && spoonN >= 0; spoonN = n;
@@ -447,7 +453,16 @@ function update() {
     }
   }
   const over = overCount(), left = Math.max(0, S.stars - over);
-  $('stars').innerHTML = '★'.repeat(left) + '<i>' + '★'.repeat(S.stars - left) + '</i>';
+  if (shownStars !== left) {
+    const lost = shownStars !== null && left < shownStars;
+    const restored = shownStars !== null && left > shownStars;
+    $('stars').innerHTML = Array.from({ length: S.stars }, (_, i) => {
+      const live = i < left;
+      const changed = (lost && i === left) || (restored && i === shownStars);
+      return `<span class="star ${live ? 'star-live' : 'star-empty'}${changed ? (lost ? ' star-loss' : ' star-return') : ''}">★</span>`;
+    }).join('');
+    shownStars = left;
+  }
   $('biteNo').textContent = 'Suapan ' + (S.bites.length + (S.phase === 'ready' ? 0 : 1));
   $('time').textContent = fmt(t);
   $('time').classList.toggle('long', fmt(t).length > 4);
