@@ -82,3 +82,8 @@
 - Tombol Batal SUAP dan Batal TELAN tetap dipertahankan; suara narator tidak diubah.
 - Tidak mengubah timer, aturan makan, tombol SUAP/TELAN, animasi, maupun tata letak lainnya.
 - Perubahan diterapkan langsung ke main. Sumber `index.html` dan catatan riwayat diperbarui; belum diuji pada Safari/PWA iPhone 11.
+
+## 2026-12-20 — Menyederhanakan label versi
+- Label versi di bawah tudung saji dan di bagian paling bawah Pengaturan kini hanya menampilkan “Versi 2.2”.
+- Keterangan nama pintasan di belakang label dihapus; tidak mengubah nama pintasan atau fungsi timer hadiah.
+- Perubahan diterapkan langsung ke `main`. Belum diuji ulang pada Safari/PWA iPhone 11.
