@@ -283,13 +283,51 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 
 <script>
 const $ = id => document.getElementById(id);
-const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-
-let cfg = Object.assign({ limit: 60, warn: 15, stars: 3, reward: 60, sc: false }, load('jm-cfg', {}));
+let storageWarningShown = false;
+function storageWarning() {
+  if (storageWarningShown) return;
+  storageWarningShown = true;
+  ask('Penyimpanan bermasalah', 'Data Jam Makan tidak dapat disimpan di perangkat ini. Perubahan terbaru mungkin hilang. Periksa ruang penyimpanan dan izin browser.', 'Mengerti', '');
+}
+const load = (k, d) => {
+  try { const raw = localStorage.getItem(k); if (raw === null) return d; return JSON.parse(raw) ?? d; }
+  catch (e) { console.warn('Jam Makan: gagal membaca', k, e); return d; }
+};
+const save = (k, v) => {
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch (e) { console.error('Jam Makan: gagal menyimpan', k, e); storageWarning(); return false; }
+};
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const clamp = (v, lo, hi, fallback) => isNum(v) ? Math.max(lo, Math.min(hi, v)) : fallback;
+function validBites(v) { return Array.isArray(v) && v.every(n => isNum(n) && n >= 0); }
+function validRecord(v) {
+  return isObj(v) && isNum(v.at) && v.at > 0 && isNum(v.limit) && v.limit > 0 &&
+    isNum(v.stars) && v.stars >= 1 && v.stars <= 5 && validBites(v.bites);
+}
+function validSession(v) {
+  return isObj(v) && isNum(v.at) && v.at > 0 && isNum(v.limit) && v.limit > 0 &&
+    isNum(v.warn) && v.warn >= 0 && isNum(v.stars) && v.stars >= 1 && v.stars <= 5 &&
+    validBites(v.bites) && ['wait', 'chew', 'ready'].includes(v.phase) &&
+    typeof v.paused === 'boolean' && isNum(v.acc) && v.acc >= 0 &&
+    isNum(v.since) && v.since >= 0;
+}
+const cfgSaved = load('jm-cfg', {});
+let cfg = Object.assign({ limit: 60, warn: 15, stars: 3, reward: 60, sc: false }, isObj(cfgSaved) ? cfgSaved : {});
+cfg.limit = clamp(cfg.limit, 30, 300, 60);
+cfg.warn = Math.min(clamp(cfg.warn, 5, 60, 15), cfg.limit - 5);
+cfg.stars = clamp(cfg.stars, 1, 5, 3);
+cfg.reward = clamp(cfg.reward, 15, 120, 60);
+cfg.sc = cfg.sc === true;
 let history_ = load('jm-history', []);
+history_ = Array.isArray(history_) ? history_.filter(validRecord) : [];
 let S = null;           // sesi yang sedang berjalan
 let tick = null, lockUntil = 0, wake = null, tab = 'hari';
+function persistSession() {
+  if (!S) return;
+  S.seen = Date.now();
+  save('jm-active', S);
+}
 
 /* ---------- suara ---------- */
 let actx = null, voice = null;
@@ -377,7 +415,7 @@ function startSession() {
 function beginBite() { S.phase = 'chew'; S.acc = 0; S.since = Date.now(); S.warned = false; S.late = false; }
 function runSession() {
   show('eat'); keepAwake();
-  clearInterval(tick); tick = setInterval(update, 200); update();
+  clearInterval(tick); tick = setInterval(update, 200); update(); persistSession();
 }
 let spoonN = -1;
 function spoons() {
@@ -432,7 +470,6 @@ function update() {
   if ($('hint').hidden !== !!kind) $('hint').hidden = !!kind;
   if (kind && u.textContent !== kind) u.textContent = kind;
   $('pause').disabled = !chew || S.paused;
-  save('jm-active', S);
 }
 function action() {
   if (!S || Date.now() < lockUntil && !S.paused) return;
@@ -440,7 +477,7 @@ function action() {
   else if (S.phase === 'chew') {
     const t = elapsed(); S.bites.push(t); S.phase = 'ready'; S.since = 0; lockUntil = Date.now() + 3000; t > S.limit ? sfx.sad() : sfx.happy();
   } else { beginBite(); lockUntil = Date.now() + 3000; sfx.tap(); }
-  keepAwake(); update();
+  keepAwake(); update(); persistSession();
 }
 /* Batal TELAN: stopwatch lanjut seolah tombol tidak pernah ditekan.
    Batal SUAP: hanya 10 detik pertama, supaya tidak dipakai mengulang waktu yang sudah lama. */
@@ -450,16 +487,16 @@ function undo() {
   if (kind === 'Batal SUAP') {
     S.phase = S.bites.length ? 'ready' : 'wait'; S.acc = 0; S.since = 0; lockUntil = 0;
     if (window.speechSynthesis) speechSynthesis.cancel();
-    update(); return;
+    update(); persistSession(); return;
   }
   if (kind !== 'Batal TELAN') return;
   const d = S.bites.pop();
   S.phase = 'chew'; S.acc = 0; S.since = Date.now() - d;
-  S.late = d > S.limit; S.warned = d >= S.limit - S.warn; lockUntil = 0; update();
+  S.late = d > S.limit; S.warned = d >= S.limit - S.warn; lockUntil = 0; update(); persistSession();
 }
 function pause() {
   if (!S || S.phase !== 'chew' || S.paused) return;
-  S.acc = elapsed(); S.since = 0; S.paused = true; update();
+  S.acc = elapsed(); S.since = 0; S.paused = true; update(); persistSession();
 }
 function finish() {
   const chew = S.phase === 'chew';
@@ -485,7 +522,11 @@ function endSession() {
 
 /* ---------- jatah hadiah ----------
    bank = jatah yang belum disentuh, cur = jatah yang sedang dijeda, endAt = jam berakhir kalau sedang jalan */
-let R = Object.assign({ day: '', bank: 0, cur: 0, endAt: 0, warned: false }, load('jm-reward', {}));
+const rewardSaved = load('jm-reward', {});
+const rewardValid = isObj(rewardSaved) && typeof rewardSaved.day === 'string' &&
+  isNum(rewardSaved.bank) && rewardSaved.bank >= 0 && isNum(rewardSaved.cur) && rewardSaved.cur >= 0 &&
+  isNum(rewardSaved.endAt) && rewardSaved.endAt >= 0 && typeof rewardSaved.warned === 'boolean';
+let R = Object.assign({ day: '', bank: 0, cur: 0, endAt: 0, warned: false }, rewardValid ? rewardSaved : {});
 const jatah = () => cfg.reward * 60000;
 const rwSave = () => save('jm-reward', R);
 const rwRun = () => R.endAt > Date.now() ? R.endAt - Date.now() : 0;
@@ -690,13 +731,19 @@ document.addEventListener('visibilitychange', () => {
 
 /* aplikasi tertutup di tengah makan: lanjutkan dalam keadaan jeda */
 const saved = load('jm-active', null);
-if (saved) {
+if (validSession(saved)) {
   S = saved;
-  if (S.phase === 'chew' && !S.paused) { S.acc += Math.max(0, (S.seen || S.since) - S.since); S.since = 0; S.paused = true; }
+  if (S.phase === 'chew' && !S.paused) { S.acc += Math.max(0, (isNum(S.seen) ? S.seen : S.since) - S.since); S.since = 0; S.paused = true; }
+  persistSession();
+} else if (saved !== null) {
+  console.warn('Jam Makan: sesi tersimpan tidak valid, sesi dilewati.');
+  save('jm-active', null);
 }
 const openCover = $('dish').onclick;
 $('dish').onclick = () => { openCover(); if (S) setTimeout(runSession, 1100); };
-setInterval(() => { if (S && !document.hidden) { S.seen = Date.now(); save('jm-active', S); } }, 1000);
+setInterval(() => { if (S && !document.hidden) persistSession(); }, 2000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) persistSession(); });
+window.addEventListener('pagehide', persistSession);
 
 rwDay(); rwCheck(); setInterval(rwCheck, 500);
 

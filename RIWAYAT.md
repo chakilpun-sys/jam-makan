@@ -1,0 +1,118 @@
+# RIWAYAT.md — Jam Makan
+
+Dokumen ini menjadi sumber kebenaran untuk keputusan, perubahan, status, dan pekerjaan berikutnya dalam pengembangan Jam Makan.
+
+## 1. Tujuan proyek
+
+Jam Makan adalah aplikasi sederhana untuk mendampingi anak membangun kebiasaan makan yang lebih mandiri. Aplikasi berangkat dari pengamatan bahwa anak dapat menahan makanan di mulut (ngemut) cukup lama dan cenderung mau makan ketika menonton TV atau bermain HP.
+
+Prinsip utama:
+- Membantu membangun kebiasaan makan, bukan memaksa anak menelan.
+- Waktu suapan dan bintang bukan ukuran mutlak keberhasilan menelan.
+- Sistem penghargaan tidak boleh mendorong anak terburu-buru atau mengabaikan kesiapan tubuhnya.
+- Utamakan solusi sederhana, gratis, hemat kuota, dan mudah digunakan melalui HP.
+- Keputusan produk berada pada pemilik proyek.
+
+## 2. Aturan kerja
+
+1. Diskusikan rencana dan dampaknya terlebih dahulu. Tidak ada perubahan tanpa persetujuan pemilik.
+2. Kerjakan bertahap: pondasi, dinding, lalu atap.
+3. Selesaikan dan uji satu tahap sebelum melanjutkan.
+4. Gunakan dokumen ini untuk mencatat keputusan, perubahan, hasil pemeriksaan, status, dan pekerjaan berikutnya.
+5. Jangan mengubah `main` secara langsung. Gunakan branch kerja, periksa versi terbaru, dan sediakan jalur pemulihan.
+6. Pemilik bekerja melalui HP; perubahan harus disiapkan sebagai berkas utuh siap pakai bila diperlukan.
+7. Jangan menganggap akses API, layanan, atau pengujian tersedia sebelum diverifikasi.
+8. Laporkan hasil pengujian secara jujur. Pemeriksaan statis tidak boleh disebut sebagai pengujian runtime.
+
+## 3. Baseline repository
+
+Pemeriksaan awal pada 20 Desember 2026:
+- Repository: `chakilpun-sys/jam-makan` (public).
+- Branch utama: `main`.
+- Commit dasar: `75fe9e76c81b79ac67de23035bdf041e8f727f11`.
+- Commit dasar bertanggal 18 Desember 2026, dengan pesan: `v2.1: angka font Baloo 2 (4 tertutup), sendok kuning per 5 satu baris, sfx ayam senang/sedih, ayam sedih setelah suapan lewat batas`.
+- Berkas utama: `index.html`, `manifest.json`, `sw.js`, aset font, dan ikon.
+- README saat pemeriksaan hanya berisi judul repository.
+- Belum ada `RIWAYAT.md` pada baseline yang diperiksa.
+
+Branch kerja awal:
+- Nama: `kerja/pondasi-awal`.
+- Dibuat dari commit dasar di atas.
+- Pembuatan branch telah diverifikasi; pada saat verifikasi, HEAD branch sama dengan commit dasar `main`.
+
+## 4. Hasil audit awal
+
+**Ruang lingkup:** pembacaan source code secara statis. Belum dilakukan pengujian langsung di perangkat atau browser. Temuan berikut adalah hal yang perlu diperiksa/ditangani, bukan bukti bahwa aplikasi telah gagal saat runtime.
+
+### Pondasi teknis
+- Pembacaan data `localStorage` menangani JSON yang gagal diparse, tetapi belum memvalidasi bentuk dan tipe data setelah parsing.
+- Fungsi penyimpanan menelan error secara diam-diam; kegagalan penyimpanan berpotensi tidak terlihat oleh pengguna.
+- Riwayat tersimpan tanpa batas yang jelas sehingga berpotensi memenuhi kuota penyimpanan.
+- Sesi aktif disimpan dengan interval sekitar 200 ms; frekuensi penulisan dapat dikurangi dengan penyimpanan pada transisi atau interval yang lebih wajar.
+- Service worker memakai nama cache tetap (`jam-makan`) dan proses instalasi memperbarui cache yang sama. Kegagalan precache sebagian berpotensi meninggalkan campuran aset lama dan baru.
+- Aplikasi menggunakan PWA/offline dan penyimpanan lokal. Audit ini bukan audit keamanan atau privasi menyeluruh.
+
+### Perilaku dan penghargaan
+- Mekanisme bintang dan batas waktu suapan perlu ditinjau agar tidak membuat anak merasa harus menelan dengan cepat.
+- Integrasi hadiah waktu layar perlu ditinjau karena tujuan kebiasaan makan mandiri juga mencakup pengurangan ketergantungan pada layar.
+- Fungsi reset harian hadiah tampak mengatur saldo dan nilai saat ini, tetapi perlu pemeriksaan terhadap nilai `endAt` agar timer tidak terbawa melewati pergantian hari.
+- Pemeriksaan hadiah setelah aplikasi lama berada di latar belakang perlu diuji, termasuk apakah waktu tetap dihitung dan pemberitahuan kedaluwarsa tetap benar.
+
+### Batasan pemeriksaan
+- Belum ada pengujian runtime pada HP atau browser.
+- Belum ada pengujian lintas perangkat maupun pengujian offline setelah pembaruan.
+- Belum ada perubahan kode yang dilakukan sebagai bagian dari audit awal ini.
+
+## 5. Keputusan yang belum ditetapkan
+
+Hal-hal berikut tidak boleh diubah sepihak:
+- Apakah sistem bintang, batas waktu suapan, dan konsekuensinya akan diubah.
+- Bagaimana hadiah waktu layar seharusnya bekerja dan hubungannya dengan tujuan mengurangi ketergantungan layar.
+- Batas penyimpanan dan kebijakan pemangkasan riwayat.
+- Perilaku yang diharapkan ketika penyimpanan perangkat gagal.
+
+## 6. Status dan pekerjaan berikutnya
+
+**Status terbaru:** rancangan pondasi teknis telah disetujui pemilik dan implementasi awal sudah dilakukan pada branch `kerja/pondasi-awal`. Belum ada perubahan pada `main`. Pemeriksaan yang dilakukan sejauh ini bersifat statis; belum ada uji runtime di HP/browser.
+
+Urutan kerja:
+1. Pondasi: validasi dan penyimpanan lokal, efisiensi penyimpanan sesi aktif, serta cache PWA berversi. Selesaikan pemeriksaan dan uji perangkat sebelum dianggap tuntas.
+2. Dinding: bahas dan putuskan perilaku bintang, timer suapan, serta hadiah layar bersama pemilik sebelum implementasi.
+3. Atap: setelah pondasi dan perilaku inti stabil, pertimbangkan perbaikan pengalaman pengguna, statistik, dan kompatibilitas.
+
+**Langkah berikutnya:** lanjutkan verifikasi pondasi di browser/HP, terutama pemulihan sesi, kegagalan localStorage, dan pembaruan PWA saat offline. Jangan gabungkan ke `main` sebelum hasil uji diperiksa dan disetujui pemilik.
+
+## 7. Log perubahan
+
+### 2026-12-20
+- Membuat branch kerja `kerja/pondasi-awal` dari baseline `main`.
+- Menyiapkan dokumen awal `RIWAYAT.md` sebagai catatan baseline, hasil audit statis, aturan kerja, keputusan tertunda, dan urutan pekerjaan.
+- Upaya pengiriman awal melalui integrasi GitHub ditolak (HTTP 403); pada saat itu dokumen masih tersimpan lokal.
+- Tidak mengubah berkas aplikasi.
+
+### 2026-12-20 — Percobaan ulang
+- Izin repository diperiksa ulang dan `push` terbaca aktif.
+- Branch `kerja/pondasi-awal` diverifikasi tersedia dan `RIWAYAT.md` belum ada di branch tersebut.
+- Percobaan pengiriman ulang dokumen dilakukan setelah verifikasi ini.
+
+
+### 2026-12-20 — Implementasi pondasi teknis (branch kerja)
+- Pemilik menyetujui rancangan perbaikan pondasi teknis sebelum perubahan kode.
+- `index.html`: menambahkan validasi bentuk data konfigurasi, riwayat, sesi aktif, dan hadiah; nilai konfigurasi dibatasi pada rentang yang didukung aplikasi.
+- `index.html`: kegagalan baca/tulis penyimpanan dicatat ke console; kegagalan tulis memunculkan peringatan kepada pengguna.
+- `index.html`: menghapus penulisan `jm-active` dari fungsi render/tick 200 ms. Sesi disimpan pada perubahan penting, setiap 2 detik, saat dokumen masuk latar belakang, dan pada `pagehide`.
+- `sw.js`: menggunakan cache baru `jam-makan-v2`. Precache harus lengkap sebelum worker memanggil `skipWaiting()`; bila instalasi gagal, cache versi baru dihapus dan worker baru gagal dipasang. Cache lama hanya dibersihkan pada tahap aktivasi worker baru.
+- Pemeriksaan statis: sintaks JavaScript `index.html` dan `sw.js` lulus melalui parser V8; pemeriksaan helper menerima data valid dan menolak contoh data rusak; pemeriksaan memastikan fungsi render cepat tidak lagi menulis ke localStorage; `main` tetap pada blob baseline.
+- Batas pengujian: belum ada runtime test pada HP/browser, simulasi kuota localStorage, atau uji pembaruan/offline PWA. Jangan menyatakan pondasi selesai sebelum pengujian tersebut dilakukan.
+- Catatan pemeliharaan: setiap rilis yang mengubah aset/service worker harus menaikkan konstanta cache `C` agar instalasi baru tidak menulis ke cache yang masih digunakan worker aktif.
+- Commit implementasi saat ini: `index.html` commit `820eb9bad71cb3d810b6ec0f020b0435380ad3ae`; `sw.js` commit `96d36f04442bdbbc3e2c4add5648decd51d13064`.
+- Tidak ada merge atau perubahan ke `main`.
+
+### 2026-12-20 — Pengujian otomatis lanjutan (branch kerja)
+- Berkas terbaru diambil langsung dari GitHub cabang `kerja/pondasi-awal`; SHA `index.html` tetap `8a06dac64c1879a27f1a3fe194876d4e26e95a1e` dan SHA `sw.js` tetap `739aa8746238150b63320d980bf2f5caf536bb85`.
+- Uji parser JavaScript: skrip pada `index.html` dan `sw.js` berhasil diparse.
+- Uji helper data: data riwayat valid diterima; riwayat tidak valid ditolak; sesi valid diterima; fase sesi tidak dikenal ditolak; durasi suapan negatif ditolak; batas konfigurasi diuji.
+- Uji kegagalan penyimpanan: jalur baca/tulis yang melempar error dapat ditangani tanpa exception tak tertangani pada harness; peringatan penyimpanan menggunakan mekanisme satu kali tampil.
+- Uji simulasi service worker: instalasi berhasil menyimpan 8 aset ke cache `jam-makan-v2` lalu memanggil `skipWaiting()`; ketika satu aset gagal diambil, instalasi ditolak dan cache versi baru dibersihkan.
+- Verifikasi pembanding: SHA `index.html` pada `main` masih sama dengan baseline `ac48bf1d78ab565194db1d7ee31fb68d1ed38e86`.
+- Batas: ini pengujian otomatis terisolasi dengan mock, bukan uji browser/HP sungguhan. Integrasi DOM, perilaku timer ketika aplikasi benar-benar masuk latar belakang, kuota localStorage browser, dan pembaruan/offline PWA di perangkat belum diverifikasi. Tidak ada merge ke `main`.
