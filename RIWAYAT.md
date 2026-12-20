@@ -102,3 +102,10 @@
 - Mekanisme instalasi cache baru, aktivasi, dan penghapusan cache lama tidak diubah.
 - Tidak mengubah data hadiah, pengaturan, riwayat, maupun tampilan aplikasi.
 - Perubahan diterapkan langsung ke `main`; aktivasi di perangkat belum diuji.
+
+## 2026-12-20 — Memulihkan tulisan tombol Batal SUAP/Batal TELAN
+- Pemilik melaporkan tombol Batal hanya terlihat sebagai gelembung kecil tanpa tulisan setelah petunjuk di bawah timer dihapus.
+- Penyebab: masih ada satu baris kode lama yang mengakses elemen `hint` yang sudah dihapus; kesalahan ini menghentikan pembaruan label tombol.
+- Baris akses lama tersebut dihapus. Logika penentuan jenis pembatalan, fungsi tombol, timer, dan suara narator tidak diubah.
+- Petunjuk teks di bawah timer tetap dihapus.
+- Perubahan kode diterapkan langsung ke `main`. Sumber diperiksa; belum diuji pada Safari/PWA iPhone 11.
