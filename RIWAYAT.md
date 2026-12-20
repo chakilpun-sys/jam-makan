@@ -239,3 +239,15 @@ Urutan kerja:
 - Pemicu suara dan aturan makan/bintang/hadiah tetap sama; tidak ada perubahan animasi atau perilaku aplikasi.
 - Service worker cache dinaikkan dari jam-makan-v9 ke jam-makan-v10.
 - Pemeriksaan sintaks JavaScript dan konsistensi label/cache dilakukan setelah perubahan. Belum ada uji audio runtime di iPhone 11/Safari; karakter suara dan volumenya perlu didengar kembali di perangkat.
+
+
+## 2026-12-20 — Rilis v2.5: penggantian sistem suara dengan rekaman
+- Versi aplikasi dinaikkan dari v2.4 ke v2.5; label layar pembuka dan pengaturan diperbarui.
+- Sistem suara berbasis oscillator Web Audio dihapus seluruhnya. Efek kini diputar dari berkas WAV rekaman, bukan nada yang dibentuk saat aplikasi berjalan.
+- Menambahkan sembilan potongan rekaman Kenney dari paket Impact Sounds dan RPG Audio. Catatan sumber, pemetaan berkas, dan lisensi CC0 1.0 disimpan di `audio/SOURCES.md`.
+- Memetakan rekaman untuk pembukaan, sentuhan, peringatan, terlambat, hasil berhasil/gagal, bintang berkurang/kembali, sendok, sorakan anak ayam, dan hadiah berakhir. Pemicu peristiwa tidak berubah.
+- Tombol Tes suara tetap mendemonstrasikan seluruh kategori, dengan jeda lebih panjang agar bunyi tidak saling bertumpuk.
+- Service worker dinaikkan dari jam-makan-v10 ke jam-makan-v11 dan sembilan berkas audio dimasukkan ke precache agar tersedia saat offline.
+- Tidak mengubah aturan makan, batas suapan, bintang, hadiah, timer, animasi, atau Pintasan iPhone.
+- Pemeriksaan statis: sintaks JavaScript inline dan service worker, konsistensi versi/cache, serta keberadaan seluruh jalur aset diperiksa sebelum commit.
+- Batas pengujian: belum diuji runtime di Safari/PWA iPhone 11. Kecocokan karakter suara dan volume tetap perlu didengar pada perangkat sasaran.
