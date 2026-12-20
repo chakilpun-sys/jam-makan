@@ -251,3 +251,13 @@ Urutan kerja:
 - Tidak mengubah aturan makan, batas suapan, bintang, hadiah, timer, animasi, atau Pintasan iPhone.
 - Pemeriksaan statis: sintaks JavaScript inline dan service worker, konsistensi versi/cache, serta keberadaan seluruh jalur aset diperiksa sebelum commit.
 - Batas pengujian: belum diuji runtime di Safari/PWA iPhone 11. Kecocokan karakter suara dan volume tetap perlu didengar pada perangkat sasaran.
+
+
+## 2026-12-20 — Rilis v2.6: mengembalikan efek suara asli
+- Versi aplikasi dinaikkan dari v2.5 ke v2.6; label layar pembuka dan pengaturan diperbarui.
+- Sistem suara rekaman WAV v2.5 dikembalikan ke sistem efek suara asli sebelum v2.3, menggunakan Web Audio API seperti versi v2.2.
+- Efek tambahan untuk bintang, sendok, dan sorakan anak ayam dihentikan; animasinya tetap dipertahankan.
+- Tombol Tes suara dikembalikan ke demonstrasi bunyi peringatan asli.
+- Service worker dinaikkan ke jam-makan-v12 dan aset WAV tidak lagi dimasukkan ke precache.
+- Tidak ada perubahan pada aturan makan, waktu suapan, animasi, bintang, hadiah, timer, atau pintasan iPhone.
+- Verifikasi statis: sintaks JavaScript inline, sintaks service worker, label versi, dan referensi audio diperiksa. Pengujian suara tetap perlu dilakukan pada iPhone 11/Safari.
