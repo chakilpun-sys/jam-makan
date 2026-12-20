@@ -526,7 +526,6 @@ function update() {
   a.disabled = !S.paused && Date.now() < lockUntil;
   const kind = undoKind(), u = $('undo');
   if (u.hidden !== !kind) u.hidden = !kind;
-  if ($('hint').hidden !== !!kind) $('hint').hidden = !!kind;
   if (kind && u.textContent !== kind) u.textContent = kind;
   $('pause').disabled = !chew || S.paused;
 }
