@@ -7,9 +7,10 @@ Dokumen ini menjadi sumber kebenaran untuk keputusan, perubahan, status, dan pek
 Jam Makan adalah aplikasi sederhana untuk mendampingi anak membangun kebiasaan makan yang lebih mandiri. Aplikasi berangkat dari pengamatan bahwa anak dapat menahan makanan di mulut (ngemut) cukup lama dan cenderung mau makan ketika menonton TV atau bermain HP.
 
 Prinsip utama:
-- Membantu membangun kebiasaan makan, bukan memaksa anak menelan.
-- Waktu suapan dan bintang bukan ukuran mutlak keberhasilan menelan.
-- Sistem penghargaan tidak boleh mendorong anak terburu-buru atau mengabaikan kesiapan tubuhnya.
+- Membantu anak memahami aturan makan dan membangun kebiasaan makan yang lebih teratur.
+- Mekanisme batas waktu suapan, bintang, kelulusan sesi, dan hadiah layar saat ini merupakan keputusan orang tua berdasarkan pengalaman sebelum aplikasi dibuat.
+- Tujuan utama mekanisme saat ini adalah membatasi penggunaan HP/TV yang sebelumnya sulit dihentikan anak, sampai anak terbiasa dengan aturan.
+- Mekanisme tersebut dipertahankan; evaluasi ulang mungkin dilakukan di masa depan setelah anak terbiasa, berdasarkan keputusan orang tua.
 - Utamakan solusi sederhana, gratis, hemat kuota, dan mudah digunakan melalui HP.
 - Keputusan produk berada pada pemilik proyek.
 
@@ -66,8 +67,7 @@ Branch kerja awal:
 ## 5. Keputusan yang belum ditetapkan
 
 Hal-hal berikut tidak boleh diubah sepihak:
-- Apakah sistem bintang, batas waktu suapan, dan konsekuensinya akan diubah.
-- Bagaimana hadiah waktu layar seharusnya bekerja dan hubungannya dengan tujuan mengurangi ketergantungan layar.
+- Sistem bintang, batas waktu suapan, konsekuensi kelulusan, dan hadiah layar yang telah disepakati orang tua. Pertahankan sampai orang tua memutuskan evaluasi ulang.
 - Batas penyimpanan dan kebijakan pemangkasan riwayat.
 - Perilaku yang diharapkan ketika penyimpanan perangkat gagal.
 
@@ -116,3 +116,10 @@ Urutan kerja:
 - Uji simulasi service worker: instalasi berhasil menyimpan 8 aset ke cache `jam-makan-v2` lalu memanggil `skipWaiting()`; ketika satu aset gagal diambil, instalasi ditolak dan cache versi baru dibersihkan.
 - Verifikasi pembanding: SHA `index.html` pada `main` masih sama dengan baseline `ac48bf1d78ab565194db1d7ee31fb68d1ed38e86`.
 - Batas: ini pengujian otomatis terisolasi dengan mock, bukan uji browser/HP sungguhan. Integrasi DOM, perilaku timer ketika aplikasi benar-benar masuk latar belakang, kuota localStorage browser, dan pembaruan/offline PWA di perangkat belum diverifikasi. Tidak ada merge ke `main`.
+
+
+### 2026-12-20 — Penegasan keputusan orang tua untuk mekanisme inti
+- Pemilik menegaskan bahwa sistem batas waktu suapan, bintang, kelulusan sesi, dan hadiah layar adalah keputusan orang tua berdasarkan rangkaian pengalaman sebelum aplikasi dibuat.
+- Tujuan langsungnya adalah membantu anak memahami aturan dan menjaga penggunaan HP/TV yang sebelumnya sulit dibatasi.
+- Mekanisme tetap dipertahankan selama masa pembiasaan. Evaluasi ulang mungkin diperlukan di masa depan, tetapi hanya berdasarkan keputusan orang tua.
+- Tidak ada perubahan kode perilaku inti pada tahap ini.
