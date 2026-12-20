@@ -300,14 +300,14 @@ const cfg = {
 cfg.warn = Math.min(cfg.warn, cfg.limit - 5);
 const validRecord = r => isObject(r) && Number.isFinite(r.at) && inRange(r.limit, 1000, 300000) &&
   inRange(r.stars, 1, 5) && Array.isArray(r.bites) && r.bites.length <= 10000 &&
-  r.bites.every(b => inRange(b, 1, 86400000));
+  r.bites.every(b => inRange(b, 0, 86400000));
 const rawHistory = load('jm-history', []);
 let history_ = Array.isArray(rawHistory) ? rawHistory.filter(validRecord) : [];
 if (!Array.isArray(rawHistory) || history_.length !== rawHistory.length) save('jm-history', history_);
 let S = null;           // sesi yang sedang berjalan
 const validSession = v => isObject(v) && Number.isFinite(v.at) && inRange(v.limit, 1000, 300000) &&
   inRange(v.warn, 1000, 60000) && inRange(v.stars, 1, 5) && Array.isArray(v.bites) &&
-  v.bites.length <= 10000 && v.bites.every(b => inRange(b, 1, 86400000)) &&
+  v.bites.length <= 10000 && v.bites.every(b => inRange(b, 0, 86400000)) &&
   ['wait', 'chew', 'ready'].includes(v.phase) && typeof v.paused === 'boolean' &&
   nonNegative(v.acc) && nonNegative(v.since) && (v.seen === undefined || nonNegative(v.seen));
 const saveActive = () => { if (!S) return save('jm-active', null); S.seen = Date.now(); return save('jm-active', S); };
