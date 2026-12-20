@@ -17,7 +17,7 @@
 ## 2026-12-20 — Penguatan pondasi penyimpanan dan pemulihan (cabang kerja)
 
 - Dasar: `main` pada commit `d45e970a2e33bfd41f79dc8acc63410354231ea4`.
-- Semua perubahan dikerjakan pada cabang `foundation/storage-recovery`; belum digabung ke `main`.
+- Perubahan dikerjakan pada cabang `foundation/storage-recovery` dan sudah digabung ke `main` melalui PR #5 pada 2026-12-20 (squash commit `f74641366e8b8241e333d92c4990c8504a606845`).
 - Pengaturan dibaca dengan validasi tipe dan rentang; nilai yang rusak/tidak sesuai kembali ke nilai bawaan.
 - Riwayat hanya menerima catatan dengan struktur dan angka yang valid; catatan rusak diabaikan dan data yang sudah tersimpan tidak dihapus berdasarkan umur.
 - Data sesi aktif divalidasi sebelum pemulihan. Sesi yang sedang mengunyah saat aplikasi ditutup dipulihkan dalam keadaan jeda, dengan waktu dihitung sampai checkpoint terakhir.
@@ -25,5 +25,5 @@
 - Penulisan sesi tidak lagi dilakukan pada setiap pembaruan tampilan 200 ms. Perubahan tombol disimpan langsung; checkpoint otomatis dilakukan tiap 5 detik serta saat halaman disembunyikan/ditutup.
 - Kegagalan menyimpan riwayat sekarang diberi pemberitahuan; aplikasi tidak diam-diam menganggap catatan sudah tersimpan.
 - Kebijakan retensi: riwayat lama tidak dihapus otomatis agar data pemilik tidak hilang. Bila penyimpanan perangkat mencapai batas, aplikasi memberi tahu kegagalan simpan; pengelolaan/penghapusan riwayat tetap melalui kontrol pemilik.
-- Belum dilakukan uji pada iPhone. Belum ada perubahan tampilan, aturan suapan, bintang, hadiah, atau karakter.
-- Pemulihan kode: cabang ini dapat ditinggalkan tanpa mengubah `main`; perubahan hanya masuk ke `main` setelah peninjauan dan pengujian.
+- Pemeriksaan sintaks JavaScript dan uji logika lokal lulus. Belum dilakukan uji pada iPhone/Safari; karena itu perilaku pada perangkat belum terverifikasi. Tidak ada perubahan tampilan, aturan suapan, bintang, hadiah, atau karakter.
+- Pemulihan kode: bila ditemukan masalah, pulihkan `index.html` dari commit sebelum PR #5 atau buat commit perbaikan yang membalikkan perubahan terkait.
