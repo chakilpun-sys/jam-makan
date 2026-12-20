@@ -73,7 +73,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
  -webkit-text-stroke:calc(var(--h) * 2) #fff;paint-order:stroke fill;filter:drop-shadow(0 calc(var(--h) * 1.2) 0 rgba(0,0,0,.18))}
 #time.long{font-size:min(calc(var(--h) * 46),calc(var(--w) * 20))}
 #time.old{opacity:.4}
-#hint{font-size:calc(var(--h) * 5);font-weight:900;min-height:calc(var(--h) * 6);background:#fff;border-radius:calc(var(--h) * 9);padding:calc(var(--h) * .6) calc(var(--w) * 3)}
+#hint{display:none}
 #action{width:min(calc(var(--h) * 44),calc(var(--w) * 20));height:min(calc(var(--h) * 44),calc(var(--w) * 20));border-radius:50%;font-size:min(calc(var(--h) * 11),calc(var(--w) * 5));line-height:1.05;margin-bottom:calc(var(--h) * 5)}
 #spoons{min-height:calc(var(--h) * 8);max-width:96%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--h) * .2) calc(var(--h) * 2.2);line-height:1}
 #spoons .g{display:flex}
@@ -248,7 +248,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
         <text class="zzz" x="150" y="34" font-size="34" font-weight="900" fill="#4A2E1D">Zz</text>
       </svg>
     </div>
-    <div id="timeBox"><div id="time">0:00</div><div id="hint"></div><button id="undo" hidden></button></div>
+    <div id="timeBox"><div id="time">0:00</div><button id="undo" hidden></button></div>
     <div class="side"><button id="action" class="green">SUAP</button></div>
   </div>
   <div id="spoons"></div>
@@ -519,7 +519,6 @@ function update() {
   $('eat').classList.toggle('warn', chew && t <= S.limit && t >= S.limit - S.warn);
   document.documentElement.classList.toggle('late', $('eat').classList.contains('late'));
   document.documentElement.classList.toggle('warn', $('eat').classList.contains('warn'));
-  $('hint').textContent = S.paused ? 'Sedang jeda' : chew ? 'Kunyah sampai habis' : wait ? 'Yuk, suapan pertama' : '';
   const a = $('action');
   const label = S.paused ? 'LANJUT' : chew ? 'TELAN' : wait ? 'SUAP' : 'SUAP<br>LAGI';
   if (a.dataset.label !== label) { a.dataset.label = label; a.innerHTML = label; }
