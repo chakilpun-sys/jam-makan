@@ -1,5 +1,5 @@
 // Cache berversi: worker lama tetap aktif sampai seluruh aset versi baru siap.
-const C = 'jam-makan-v9';
+const C = 'jam-makan-v10';
 const FILES = ['fredoka.woff2', 'angka-400.woff2', 'angka-700.woff2', './', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 const fresh = u => fetch(u, { cache: 'no-cache' });
 
