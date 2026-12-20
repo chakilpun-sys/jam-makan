@@ -100,6 +100,15 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 #modal{position:fixed;inset:0;background:rgba(40,20,5,.65);display:none;align-items:center;justify-content:center;z-index:5}
 #modal.on{display:flex}
 #modal .box{background:#fff;border-radius:calc(var(--h) * 5);padding:calc(var(--h) * 5) calc(var(--w) * 5);max-width:calc(var(--w) * 88);text-align:center;display:flex;flex-direction:column;gap:calc(var(--h) * 4)}
+/* pemberitahuan hadiah selesai: suasana lebih hangat dan ramah anak */
+#modal.reward-end{background:rgba(65,150,205,.48);backdrop-filter:blur(3px)}
+#modal.reward-end .box{position:relative;background:#FFF9E9;border:calc(var(--h) * 1.2) solid #FFD45A;border-radius:calc(var(--h) * 8);box-shadow:0 calc(var(--h) * 2) 0 rgba(120,80,20,.18);animation:rewardPop .42s cubic-bezier(.2,1.25,.4,1) both}
+#modal.reward-end .box::before{content:"🐥";display:block;font-size:calc(var(--h) * 18);line-height:1.15;animation:rewardChick .8s ease-in-out infinite alternate}
+#modal.reward-end h2{color:#D97719;font-size:calc(var(--h) * 8)}
+#modal.reward-end p{font-size:calc(var(--h) * 5);line-height:1.35;color:#65452F}
+#modal.reward-end button{background:#2E9E5B;border:calc(var(--h) * .8) solid #fff;border-radius:calc(var(--h) * 5);padding:calc(var(--h) * 2.8) calc(var(--w) * 7);font-size:calc(var(--h) * 5.5)}
+@keyframes rewardPop{0%{opacity:0;transform:scale(.82) translateY(calc(var(--h) * 3))}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes rewardChick{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(calc(var(--h) * -1.2)) rotate(5deg)}}
 #modal h2{font-size:calc(var(--h) * 8)}#modal p{font-size:calc(var(--h) * 4.6)}
 #modal button{font-size:calc(var(--h) * 7);padding:calc(var(--h) * 3) calc(var(--w) * 6)}
 /* hasil dan riwayat */
@@ -390,13 +399,14 @@ function show(id) {
   if (id === 'reward') rwRender();
 }
 function ask(title, text, yes, no, onYes, onNo) {
+  $('modal').classList.remove('reward-end');
   $('mTitle').textContent = title; $('mText').textContent = text;
   $('mYes').textContent = yes; $('mNo').textContent = no || '';
   $('mNo').style.display = no ? '' : 'none';
   $('mYes').style.display = yes ? '' : 'none';
   $('modal').classList.add('on');
-  $('mYes').onclick = () => { $('modal').classList.remove('on'); onYes && onYes(); };
-  $('mNo').onclick = () => { $('modal').classList.remove('on'); onNo && onNo(); };
+  $('mYes').onclick = () => { $('modal').classList.remove('on', 'reward-end'); onYes && onYes(); };
+  $('mNo').onclick = () => { $('modal').classList.remove('on', 'reward-end'); onNo && onNo(); };
 }
 
 /* ---------- layar tetap menyala ---------- */
@@ -579,8 +589,9 @@ function rwRender() {
 const giftText = () => { const run = rwRun(); if (run) return fmtUp(run); if (R.cur > 0) return fmtUp(R.cur); return R.bank > 0 ? Math.round(Math.min(R.bank, jatah()) / 60000) + ' mnt' : 'Hadiah'; };
 function rwEnd() {
   const more = R.bank + R.cur > 0;
-  sfx.end(); after(900, 'Waktu hadiah habis. Saatnya berhenti main, ya.');
-  ask('Waktu hadiah habis!', more ? 'Masih ada hadiah untuk nanti.' : 'Saatnya berhenti main HP atau nonton TV.', 'Oke', '');
+  sfx.end(); after(900, 'Waktu bermain sudah selesai. Terima kasih sudah bermain.');
+  ask('Waktunya istirahat!', more ? 'Waktu bermain kali ini selesai. Hadiah berikutnya masih tersimpan.' : 'Waktu bermain sudah selesai. Yuk, letakkan HP dan lakukan kegiatan lain.', 'Siap!', '');
+  $('modal').classList.add('reward-end');
 }
 function rwCheck() {
   rwDay();
