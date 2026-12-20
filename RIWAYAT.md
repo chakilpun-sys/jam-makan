@@ -87,3 +87,11 @@
 - Label versi di bawah tudung saji dan di bagian paling bawah Pengaturan kini hanya menampilkan “Versi 2.2”.
 - Keterangan nama pintasan di belakang label dihapus; tidak mengubah nama pintasan atau fungsi timer hadiah.
 - Perubahan diterapkan langsung ke `main`. Belum diuji ulang pada Safari/PWA iPhone 11.
+
+## 2026-12-20 — Memaksa pembaruan cache aplikasi terpasang
+- Setelah label versi diubah, pemilik melaporkan aplikasi yang dibuka ulang beberapa kali masih menampilkan label lama.
+- Pemeriksaan menemukan nama cache service worker masih tetap `jam-makan-v2`, sehingga perubahan aset tidak memicu cache baru.
+- Nama cache dinaikkan menjadi `jam-makan-v3`. Saat service worker baru aktif, cache lama dengan awalan `jam-makan` akan dihapus sesuai mekanisme aktivasi yang sudah ada.
+- Daftar aset, aturan hadiah, pengaturan, riwayat, dan data localStorage tidak diubah.
+- Perubahan diterapkan langsung ke `main`; perlu menunggu Safari/iOS mengambil dan mengaktifkan service worker baru. Belum diverifikasi pada perangkat.
+- Pemulihan: kembalikan `sw.js` ke versi sebelumnya jika aktivasi cache baru menimbulkan masalah.
