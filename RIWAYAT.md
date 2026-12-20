@@ -167,3 +167,15 @@ Urutan kerja:
 - `sw.js`: cache dinaikkan menjadi `jam-makan-v4` agar iPhone mengambil kode terbaru.
 - Belum dilakukan uji langsung pada iPhone 11. Perlu uji: mulai hadiah, jeda, pastikan timer di aplikasi Jam hilang/berhenti; lanjutkan, pastikan timer baru berjalan sesuai sisa waktu.
 - Commit kode: `index.html` `2a06cff8f0446e4fdb65c099712d0e5af94b8624`; `sw.js` `87877a8b8b1e6bb19f10833dab969c4f0c78b921`.
+
+
+### 2026-12-20 — Audit statis kesiapan iPhone 11 setelah perubahan timer jeda
+- Audit membaca versi terbaru `main` secara langsung. SHA berkas saat audit: `index.html` `ef2aef9595f6d11f9c77f12e3968cb9311e6e5dc`, `sw.js` `ea3013dc336a8266fe7d138b1b61d863f5c8bd31`, `manifest.json` `af9c696a02655d70fe28e7be3929299cc992fd14`.
+- Integrasi timer: `rwPause()` menyimpan sisa jatah dan memanggil Shortcut `Batalkan Timer Hadiah`; `rwStart()` memulai timer internal dari sisa jatah dan memanggil Shortcut `Timer Hadiah`. Keduanya hanya memanggil Shortcut bila opsi integrasi Pintasan aktif (`cfg.sc`). Kode sesuai keputusan terbaru pemilik.
+- Pemulihan sesi makan: sesi disimpan berkala setiap 2 detik ketika terlihat, saat `visibilitychange` ke latar belakang, dan pada `pagehide`. Jika aplikasi dibuka kembali saat fase mengunyah masih aktif, sesi dipulihkan dalam keadaan jeda dan waktu dihitung sampai checkpoint terakhir. Jika event penutupan tidak sempat berjalan, selisih maksimum normal dari checkpoint berkala sekitar 2 detik; perlu konfirmasi pada iPhone.
+- Timer hadiah memakai timestamp akhir (`endAt`), sehingga hitungan resmi tidak bergantung pada interval JavaScript terus aktif. `rwCheck()` dipanggil kembali saat aplikasi terlihat dan memeriksa kedaluwarsa setelah kembali dari latar belakang.
+- PWA: service worker memakai cache `jam-makan-v4`, mengunduh aset baru sebelum aktivasi, membersihkan cache versi lama setelah aktivasi, dan menyajikan cache ketika tersedia. Pemeriksaan daftar repository memastikan seluruh 8 jalur precache (`./`, `index.html`, `manifest.json`, dua ikon, dan tiga font) tersedia pada `main`.
+- Antarmuka iOS: viewport memakai `viewport-fit=cover`, metadata Apple web app, pengaturan safe-area, dan fallback rotasi CSS ke lanskap. Manifest meminta `fullscreen` dan `landscape`; penerapan nyata tetap bergantung pada Safari/iOS dan harus diuji di iPhone 11.
+- Fitur yang masih bergantung pada runtime iOS: pemanggilan URL scheme `shortcuts://`, Shortcut pembatal timer yang dibuat pengguna, izin/konfirmasi iOS, Wake Lock, Speech Synthesis, audio Web Audio, rotasi layar, safe-area, dan pemulihan setelah aplikasi benar-benar ditutup. Pemeriksaan source code tidak dapat membuktikan semua ini berjalan di perangkat.
+- Tidak ditemukan alasan kuat untuk mengubah mekanisme makan, bintang, atau hadiah berdasarkan audit statis ini. Tidak ada perubahan pada `index.html`, `sw.js`, atau `manifest.json` dalam tahap audit.
+- Status: audit statis selesai; belum ada uji runtime pada Safari/PWA iPhone 11. Pengujian gabungan seluruh alur Jam Makan dan Shortcut tetap menjadi gerbang verifikasi berikutnya.
