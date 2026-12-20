@@ -139,3 +139,11 @@ Urutan kerja:
 - Integrasi Pintasan iOS yang sudah ada wajib dipertahankan. Saat hadiah mulai dijalankan dari aplikasi, fungsi `callShortcut()` memanggil Pintasan bernama `Timer Hadiah` melalui URL `shortcuts://run-shortcut` dengan durasi sebagai input.
 - Fitur ini bukan pekerjaan baru untuk dibuat ulang. Tahap berikutnya adalah memastikan alur tombol hadiah dan timer eksternal tersebut tetap berfungsi pada iPhone 11, termasuk izin/konfirmasi iOS dan perilaku saat aplikasi berpindah ke latar belakang.
 - Jangan menganggap pengujian Android atau desktop mewakili hasil pada perangkat sasaran. Belum ada pengujian langsung pada iPhone 11 yang tercatat.
+
+
+### 2026-12-20 — Audit kompatibilitas iPhone 11: timer hadiah
+- Pemeriksaan kode main: tombol Mulai/Lanjut memulai timer internal lalu memanggil Pintasan Timer Hadiah melalui URL scheme resmi Shortcuts dengan durasi sebagai input.
+- Pola URL yang digunakan sesuai format resmi Apple: shortcuts://run-shortcut?name=...&input=text&text=...
+- Temuan untuk keputusan pemilik: tombol Jeda saat ini hanya menyimpan sisa waktu dan menghentikan timer internal (rwPause()); tidak ada pemanggilan Pintasan untuk menghentikan atau menjeda timer eksternal. Karena itu, perilaku kedua timer saat jeda perlu dipastikan sebelum perubahan.
+- Pertimbangan iOS: aplikasi web dapat ditangguhkan saat di latar belakang. Pengujian timer harus mencakup keluar-masuk aplikasi, penguncian layar, dan pemulihan setelah aplikasi dibuka kembali.
+- Belum ada perubahan kode pada audit ini. Belum diuji langsung pada iPhone 11.
