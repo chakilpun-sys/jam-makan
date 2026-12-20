@@ -229,3 +229,13 @@ Urutan kerja:
 - Tidak ada perubahan pada aturan suapan, batas waktu, bintang, jatah hadiah, timer, atau pintasan iPhone.
 - Service worker cache dinaikkan ke jam-makan-v9.
 - Verifikasi: JavaScript inline lolos pemeriksaan sintaks sebelum commit; belum diuji langsung pada iPhone 11/Safari. Volume dan karakter suara masih perlu didengar di perangkat.
+
+
+## 2026-12-20 — Rilis v2.4: efek suara non-melodis
+- Versi aplikasi dinaikkan dari v2.3 ke v2.4; label layar pembuka dan pengaturan diperbarui.
+- Pemilik menilai demo suara v2.3 terdengar seperti alunan nada/ringtone lama. Sistem suara dirancang ulang menjadi efek pendek berbasis perubahan frekuensi: bunyi pop, klik, kilau, jatuh, pulih, peringatan, dan penanda hasil.
+- Efek dibuat lebih singkat dan tidak membentuk rangkaian melodi; volume utama diturunkan agar tidak terlalu keras.
+- Tombol Tes suara mendemonstrasikan seluruh kategori efek secara berurutan dengan jeda singkat.
+- Pemicu suara dan aturan makan/bintang/hadiah tetap sama; tidak ada perubahan animasi atau perilaku aplikasi.
+- Service worker cache dinaikkan dari jam-makan-v9 ke jam-makan-v10.
+- Pemeriksaan sintaks JavaScript dan konsistensi label/cache dilakukan setelah perubahan. Belum ada uji audio runtime di iPhone 11/Safari; karakter suara dan volumenya perlu didengar kembali di perangkat.
