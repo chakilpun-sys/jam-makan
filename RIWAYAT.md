@@ -123,3 +123,11 @@ Urutan kerja:
 - Tujuan langsungnya adalah membantu anak memahami aturan dan menjaga penggunaan HP/TV yang sebelumnya sulit dibatasi.
 - Mekanisme tetap dipertahankan selama masa pembiasaan. Evaluasi ulang mungkin diperlukan di masa depan, tetapi hanya berdasarkan keputusan orang tua.
 - Tidak ada perubahan kode perilaku inti pada tahap ini.
+
+
+### 2026-12-20 — Aturan hadiah tidak melewati hari
+- Pemilik menegaskan hadiah dapat diakumulasi maksimal dua jatah, tetapi seluruh sisa hadiah harus hangus saat tanggal berganti agar tidak menjadi celah memperpanjang waktu layar.
+- Pemberian hadiah mempertimbangkan waktu dan situasi. Jika mendekati jam tidur, orang tua dapat mengganti hadiah layar dengan bentuk kompensasi lain; keputusan ini berada pada orang tua dan tidak dipaksakan menjadi fitur otomatis.
+- `index.html`: fungsi `rwDay()` kini mengosongkan `bank`, `cur`, `endAt`, dan `warned` ketika tanggal berubah. Timer hadiah yang masih berjalan tidak lagi terbawa ke hari berikutnya di dalam aplikasi.
+- Verifikasi: skrip utama berhasil diparse oleh V8; uji terisolasi fungsi pergantian hari memastikan saldo bank/jeda/timer dihapus dan status peringatan direset. Ini bukan pengujian browser/HP langsung.
+- Commit kode: `75eb40336495f88d3a18af6e90b874d02ca687e0`.
