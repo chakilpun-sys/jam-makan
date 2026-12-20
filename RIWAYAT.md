@@ -116,3 +116,12 @@
 - Nama cache dinaikkan menjadi `jam-makan-v2.2-cache4` agar service worker mengambil ulang aset terbaru dan membersihkan cache lama saat aktivasi.
 - Nomor versi aplikasi tetap 2.2. Data hadiah, pengaturan, dan riwayat tidak diubah.
 - Kode sumber sudah diperbarui di `main`; aktivasi cache dan tampilan tombol di iPhone masih perlu diuji.
+
+## 2026-12-20 — Memindahkan tombol Batal dan memperluas area sendok
+- Tombol Batal SUAP/Batal TELAN dipindahkan dari bawah timer ke area anak ayam, tepat di atas ilustrasi.
+- Ukuran tombol diperkecil, dengan tinggi sentuh minimum agar tetap mudah ditekan di iPhone.
+- Area sendok diperbesar menjadi sekitar seperempat tinggi layar makan. Sendok ditata dalam kelompok maksimal lima; tiga kelompok mengisi satu baris, sehingga 20 sendok tampil dalam dua baris dan jumlah lebih banyak menambah baris berikutnya.
+- Ukuran sendok diperkecil bertahap hanya bila tinggi area yang tersedia tidak mencukupi.
+- Logika tombol Batal, penghitung suapan, timer, narator, aturan makan, animasi, hadiah, dan tombol SUAP/TELAN tidak diubah.
+- Cache service worker dinaikkan ke `jam-makan-v2.2-cache5` agar aplikasi terpasang mengambil HTML terbaru. Versi aplikasi tetap 2.2.
+- Pemeriksaan pola sumber dilakukan sebelum commit. Belum diuji pada Safari/PWA iPhone 11; tampilan pada perangkat masih perlu diverifikasi.
