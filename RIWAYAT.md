@@ -73,14 +73,14 @@ Hal-hal berikut tidak boleh diubah sepihak:
 
 ## 6. Status dan pekerjaan berikutnya
 
-**Status saat dokumen dibuat:** pondasi dokumentasi dimulai. Branch kerja tersedia. Belum ada perubahan pada kode aplikasi.
+**Status terbaru:** rancangan pondasi teknis telah disetujui pemilik dan implementasi awal sudah dilakukan pada branch `kerja/pondasi-awal`. Belum ada perubahan pada `main`. Pemeriksaan yang dilakukan sejauh ini bersifat statis; belum ada uji runtime di HP/browser.
 
-Urutan kerja yang diusulkan:
-1. Pondasi: sepakati rancangan perbaikan penyimpanan lokal, validasi data, frekuensi simpan, dan strategi cache PWA. Setelah disetujui, ubah satu bagian secara terukur dan uji.
+Urutan kerja:
+1. Pondasi: validasi dan penyimpanan lokal, efisiensi penyimpanan sesi aktif, serta cache PWA berversi. Selesaikan pemeriksaan dan uji perangkat sebelum dianggap tuntas.
 2. Dinding: bahas dan putuskan perilaku bintang, timer suapan, serta hadiah layar bersama pemilik sebelum implementasi.
 3. Atap: setelah pondasi dan perilaku inti stabil, pertimbangkan perbaikan pengalaman pengguna, statistik, dan kompatibilitas.
 
-**Langkah berikutnya:** diskusikan rancangan teknis pondasi penyimpanan dan cache. Jangan mulai mengubah kode sebelum rancangan disetujui pemilik.
+**Langkah berikutnya:** lanjutkan verifikasi pondasi di browser/HP, terutama pemulihan sesi, kegagalan localStorage, dan pembaruan PWA saat offline. Jangan gabungkan ke `main` sebelum hasil uji diperiksa dan disetujui pemilik.
 
 ## 7. Log perubahan
 
@@ -94,3 +94,16 @@ Urutan kerja yang diusulkan:
 - Izin repository diperiksa ulang dan `push` terbaca aktif.
 - Branch `kerja/pondasi-awal` diverifikasi tersedia dan `RIWAYAT.md` belum ada di branch tersebut.
 - Percobaan pengiriman ulang dokumen dilakukan setelah verifikasi ini.
+
+
+### 2026-12-20 — Implementasi pondasi teknis (branch kerja)
+- Pemilik menyetujui rancangan perbaikan pondasi teknis sebelum perubahan kode.
+- `index.html`: menambahkan validasi bentuk data konfigurasi, riwayat, sesi aktif, dan hadiah; nilai konfigurasi dibatasi pada rentang yang didukung aplikasi.
+- `index.html`: kegagalan baca/tulis penyimpanan dicatat ke console; kegagalan tulis memunculkan peringatan kepada pengguna.
+- `index.html`: menghapus penulisan `jm-active` dari fungsi render/tick 200 ms. Sesi disimpan pada perubahan penting, setiap 2 detik, saat dokumen masuk latar belakang, dan pada `pagehide`.
+- `sw.js`: menggunakan cache baru `jam-makan-v2`. Precache harus lengkap sebelum worker memanggil `skipWaiting()`; bila instalasi gagal, cache versi baru dihapus dan worker baru gagal dipasang. Cache lama hanya dibersihkan pada tahap aktivasi worker baru.
+- Pemeriksaan statis: sintaks JavaScript `index.html` dan `sw.js` lulus melalui parser V8; pemeriksaan helper menerima data valid dan menolak contoh data rusak; pemeriksaan memastikan fungsi render cepat tidak lagi menulis ke localStorage; `main` tetap pada blob baseline.
+- Batas pengujian: belum ada runtime test pada HP/browser, simulasi kuota localStorage, atau uji pembaruan/offline PWA. Jangan menyatakan pondasi selesai sebelum pengujian tersebut dilakukan.
+- Catatan pemeliharaan: setiap rilis yang mengubah aset/service worker harus menaikkan konstanta cache `C` agar instalasi baru tidak menulis ke cache yang masih digunakan worker aktif.
+- Commit implementasi saat ini: `index.html` commit `820eb9bad71cb3d810b6ec0f020b0435380ad3ae`; `sw.js` commit `96d36f04442bdbbc3e2c4add5648decd51d13064`.
+- Tidak ada merge atau perubahan ke `main`.
