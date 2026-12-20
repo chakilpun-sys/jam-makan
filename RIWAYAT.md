@@ -52,3 +52,10 @@
 - Tidak mengubah `index.html`, data localStorage, riwayat, pengaturan, aturan makan, atau hadiah.
 - Status: perubahan masuk ke `main`; perlu menunggu deployment GitHub Pages dan memeriksa pembaruan pada aplikasi iPhone. Belum diuji pada perangkat.
 - Pemulihan: pulihkan `sw.js` ke versi sebelumnya jika pembaruan service worker menimbulkan masalah; data aplikasi tidak disentuh oleh perubahan ini.
+## 2026-12-20 — Verifikasi Timer Hadiah pada iPhone
+
+- Pemilik mengonfirmasi Timer Hadiah berhasil berfungsi pada iPhone.
+- Pemilik juga menambahkan tindakan/aksi ke Layar Utama setelah timer dipanggil; tindakan tambahan tersebut dikonfirmasi berfungsi.
+- Status integrasi pemanggilan Timer Hadiah dan tindakan tambahan Layar Utama: berhasil diuji oleh pemilik pada perangkat.
+- Catatan ini tidak menyatakan seluruh alur jeda/lanjut atau seluruh fitur Jam Makan sudah diuji menyeluruh.
+- Tidak ada perubahan kode aplikasi pada pembaruan catatan ini.
