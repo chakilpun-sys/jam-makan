@@ -532,7 +532,7 @@ const rwSave = () => save('jm-reward', R);
 const rwRun = () => R.endAt > Date.now() ? R.endAt - Date.now() : 0;
 const rwTotal = () => R.bank + R.cur + rwRun();
 const fmtUp = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-function rwDay() { const k = new Date().toDateString(); if (R.day !== k) { R.day = k; R.bank = 0; R.cur = 0; rwSave(); } }
+function rwDay() { const k = new Date().toDateString(); if (R.day !== k) { R.day = k; R.bank = 0; R.cur = 0; R.endAt = 0; R.warned = false; rwSave(); } }
 function rwAdd() { rwDay(); const add = Math.max(0, Math.min(jatah(), 2 * jatah() - rwTotal())); R.bank += add; rwSave(); return add; }
 function callShortcut(sec, test) {
   if (!cfg.sc && !test) return;
