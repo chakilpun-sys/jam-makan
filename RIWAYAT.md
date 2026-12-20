@@ -107,3 +107,12 @@ Urutan kerja:
 - Catatan pemeliharaan: setiap rilis yang mengubah aset/service worker harus menaikkan konstanta cache `C` agar instalasi baru tidak menulis ke cache yang masih digunakan worker aktif.
 - Commit implementasi saat ini: `index.html` commit `820eb9bad71cb3d810b6ec0f020b0435380ad3ae`; `sw.js` commit `96d36f04442bdbbc3e2c4add5648decd51d13064`.
 - Tidak ada merge atau perubahan ke `main`.
+
+### 2026-12-20 — Pengujian otomatis lanjutan (branch kerja)
+- Berkas terbaru diambil langsung dari GitHub cabang `kerja/pondasi-awal`; SHA `index.html` tetap `8a06dac64c1879a27f1a3fe194876d4e26e95a1e` dan SHA `sw.js` tetap `739aa8746238150b63320d980bf2f5caf536bb85`.
+- Uji parser JavaScript: skrip pada `index.html` dan `sw.js` berhasil diparse.
+- Uji helper data: data riwayat valid diterima; riwayat tidak valid ditolak; sesi valid diterima; fase sesi tidak dikenal ditolak; durasi suapan negatif ditolak; batas konfigurasi diuji.
+- Uji kegagalan penyimpanan: jalur baca/tulis yang melempar error dapat ditangani tanpa exception tak tertangani pada harness; peringatan penyimpanan menggunakan mekanisme satu kali tampil.
+- Uji simulasi service worker: instalasi berhasil menyimpan 8 aset ke cache `jam-makan-v2` lalu memanggil `skipWaiting()`; ketika satu aset gagal diambil, instalasi ditolak dan cache versi baru dibersihkan.
+- Verifikasi pembanding: SHA `index.html` pada `main` masih sama dengan baseline `ac48bf1d78ab565194db1d7ee31fb68d1ed38e86`.
+- Batas: ini pengujian otomatis terisolasi dengan mock, bukan uji browser/HP sungguhan. Integrasi DOM, perilaku timer ketika aplikasi benar-benar masuk latar belakang, kuota localStorage browser, dan pembaruan/offline PWA di perangkat belum diverifikasi. Tidak ada merge ke `main`.
