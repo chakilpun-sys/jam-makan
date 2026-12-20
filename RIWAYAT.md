@@ -67,3 +67,12 @@
 - Label versi juga telah dikonfirmasi tampil pada aplikasi terpasang, bukan hanya di Safari.
 - Catatan ini mencatat hasil uji yang dilaporkan pemilik. Pengujian jeda dan lanjut secara terpisah tidak dinyatakan selesai di sini.
 - Tidak ada perubahan kode aplikasi pada pembaruan catatan ini.
+
+## 2026-12-20 — Animasi dan popup hadiah bergambar
+- Perubahan langsung pada `main`, sesuai persetujuan pemilik.
+- Penyempurnaan animasi ayam saat diam/mengunyah/berhasil/kehilangan bintang, animasi bintang berkurang dan bertambah, respons tekan tombol SUAP/TELAN, kemunculan sendok, dan gerakan tudung saji.
+- Efek suara tidak diubah.
+- Popup hadiah kosong kini menggunakan ilustrasi anak ayam dan kotak hadiah kosong; popup waktu hadiah habis menggunakan ilustrasi anak ayam mengantuk dan layar TV bertanda silang. Keduanya memakai tombol Oke tanpa mengandalkan kalimat yang harus dibaca anak.
+- Aturan hadiah, timer, jeda/lanjut, batas akumulasi, dan masa berlaku tidak diubah.
+- Pemeriksaan: perubahan sumber tersimpan di GitHub `main`; belum diuji pada Safari/PWA iPhone 11. Belum menyatakan animasi atau popup terverifikasi di perangkat.
+- Pemulihan: perubahan dapat dibatalkan dengan mengembalikan `index.html` dan `RIWAYAT.md` ke commit sebelum perubahan ini.
