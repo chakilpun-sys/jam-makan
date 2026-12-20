@@ -202,7 +202,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <circle cx="160" cy="31" r="15" fill="#D9412F" stroke="#A84A0C" stroke-width="5"/>
     </g>
   </svg>
-  <p class="app-version">Jam Makan v2.3</p>
+  <p class="app-version">Jam Makan v2.4</p>
 </section>
 
 <section class="screen scene" id="home">
@@ -290,7 +290,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.3 · nama pintasan: Timer Hadiah</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.4 · nama pintasan: Timer Hadiah</p>
   </div>
 </section>
 
@@ -361,34 +361,36 @@ function say(text) {
   u.lang = 'id-ID'; if (voice) u.voice = voice;
   speechSynthesis.speak(u);
 }
-function tones(list) {
+function effects(list) {
   if (!actx || !masterGain) return;
   if (actx.state !== 'running') actx.resume().catch(() => {});
   const base = actx.currentTime;
-  list.forEach(([freq, at, dur, type = 'sine', peak = .13, detune = 0]) => {
+  list.forEach(([from, to, at, dur, type = 'sine', peak = .1]) => {
     const o = actx.createOscillator(), g = actx.createGain(), t = base + at;
-    o.type = type; o.frequency.setValueAtTime(freq, t); o.detune.setValueAtTime(detune, t);
-    const attack = Math.min(.025, dur * .22), end = t + dur;
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(35, to), t + dur);
+    const attack = Math.min(.008, dur * .2), finish = t + dur;
     g.gain.setValueAtTime(.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(.015, peak), t + attack);
-    g.gain.exponentialRampToValueAtTime(.0001, end);
-    o.connect(g); g.connect(masterGain); o.start(t); o.stop(end + .015);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(.0001, finish);
+    o.connect(g); g.connect(masterGain); o.start(t); o.stop(finish + .012);
   });
 }
 const sfx = {
-  open:       () => tones([[523,0,.18,'sine',.11],[659,.11,.2,'sine',.12],[784,.23,.32,'sine',.14],[1047,.25,.2,'triangle',.035]]),
-  tap:        () => tones([[740,0,.07,'triangle',.09],[990,.035,.09,'sine',.07]]),
-  warn:       () => tones([[660,0,.2,'sine',.14],[880,.04,.17,'triangle',.045],[660,.38,.2,'sine',.14],[880,.42,.17,'triangle',.045]]),
-  late:       () => tones([[392,0,.28,'sine',.12],[330,.28,.3,'triangle',.08],[262,.58,.48,'sine',.12]]),
-  win:        () => tones([[523,0,.18,'sine',.12],[659,.14,.18,'sine',.13],[784,.28,.2,'sine',.14],[1047,.43,.48,'sine',.16],[1319,.46,.32,'triangle',.035]]),
-  lose:       () => tones([[440,0,.28,'sine',.11],[370,.27,.3,'sine',.09],[311,.56,.42,'triangle',.065]]),
-  happy:      () => tones([[1318,0,.085,'sine',.12],[1760,.1,.09,'sine',.12],[1480,.21,.1,'triangle',.075],[2093,.33,.18,'sine',.13]]),
-  sad:        () => tones([[660,0,.16,'sine',.09],[554,.18,.2,'sine',.085],[440,.4,.34,'triangle',.07]]),
-  end:        () => tones([[784,0,.22,'sine',.12],[659,.27,.22,'sine',.11],[523,.54,.4,'sine',.12],[784,1.55,.22,'sine',.12],[659,1.82,.22,'sine',.11],[523,2.09,.4,'sine',.12],[784,3.1,.22,'sine',.12],[659,3.37,.22,'sine',.11],[523,3.64,.55,'sine',.13]]),
-  starLost:   () => tones([[1047,0,.11,'triangle',.13],[784,.08,.22,'sine',.105],[587,.1,.17,'triangle',.035]]),
-  starReturn: () => tones([[587,0,.1,'sine',.09],[784,.09,.12,'sine',.11],[1175,.2,.22,'sine',.13]]),
-  spoonPop:   () => tones([[880,0,.055,'triangle',.075],[1320,.045,.12,'sine',.085]]),
-  chickCheer: () => tones([[1568,0,.075,'sine',.105],[1976,.09,.08,'sine',.11],[1568,.2,.08,'triangle',.08],[2093,.3,.18,'sine',.12]])
+  open:       () => effects([[520,235,0,.14,'triangle',.10],[1450,850,.035,.07,'sine',.025]]),
+  tap:        () => effects([[920,480,0,.055,'triangle',.07]]),
+  warn:       () => effects([[680,420,0,.12,'triangle',.095],[680,420,.19,.12,'triangle',.095]]),
+  late:       () => effects([[310,105,0,.32,'sine',.12]]),
+  win:        () => effects([[1180,1850,0,.12,'sine',.09],[1580,720,.025,.16,'triangle',.055],[920,520,.07,.13,'sine',.045]]),
+  lose:       () => effects([[360,145,0,.24,'sine',.09]]),
+  happy:      () => effects([[1350,760,0,.085,'sine',.09],[1780,980,.07,.12,'triangle',.075]]),
+  sad:        () => effects([[520,285,0,.2,'sine',.065]]),
+  end:        () => effects([[460,220,0,.22,'sine',.075],[340,180,.25,.25,'sine',.06]]),
+  starLost:   () => effects([[1420,390,0,.2,'triangle',.11],[720,260,.035,.16,'sine',.035]]),
+  starReturn: () => effects([[430,1480,0,.19,'sine',.095],[780,1650,.045,.12,'triangle',.045]]),
+  spoonPop:   () => effects([[1050,360,0,.075,'triangle',.075]]),
+  chickCheer: () => effects([[1550,920,0,.09,'sine',.085],[2050,1180,.085,.12,'triangle',.075]])
 };
 const after = (ms, text) => setTimeout(() => say(text), ms);
 
@@ -746,7 +748,7 @@ $('dish').onclick = () => {
   $('cover').classList.add('open');
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if (!masterGain) { masterGain = actx.createGain(); masterGain.gain.value = .68; masterGain.connect(actx.destination); }
+    if (!masterGain) { masterGain = actx.createGain(); masterGain.gain.value = .48; masterGain.connect(actx.destination); }
     if (actx.state !== 'running') actx.resume().catch(() => {});
   } catch (e) {}
   sfx.open(); say(greeting());          // suara iPhone baru aktif lewat sentuhan pertama
@@ -768,11 +770,9 @@ $('rwGo').onclick = () => rwRun() ? rwPause() : rwStart();
 $('rwBack').onclick = () => show('home');
 $('resultGift').onclick = () => show('reward');
 $('testSound').onclick = () => {
-  sfx.open();
-  setTimeout(sfx.tap, 550); setTimeout(sfx.starLost, 950);
-  setTimeout(sfx.starReturn, 1450); setTimeout(sfx.spoonPop, 2000);
-  setTimeout(sfx.chickCheer, 2450); setTimeout(sfx.warn, 2950);
-  setTimeout(sfx.win, 3650); setTimeout(sfx.end, 4550);
+  [sfx.open, sfx.tap, sfx.starLost, sfx.starReturn, sfx.spoonPop,
+   sfx.chickCheer, sfx.warn, sfx.late, sfx.win, sfx.lose, sfx.end]
+    .forEach((play, i) => setTimeout(play, i * 360));
 };
 $('wipe').onclick = () => ask('Hapus semua riwayat?', 'Data yang dihapus tidak bisa dikembalikan.', 'Hapus', 'Batal', () => { history_ = []; save('jm-history', history_); });
 document.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
