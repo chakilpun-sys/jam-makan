@@ -1,5 +1,14 @@
 # RIWAYAT — Jam Makan
 
+## 2026-12-20 — Pembersihan repositori GitHub
+
+- Pemilik mengonfirmasi repositori uji `jam-makan-preview` telah dihapus.
+- Cabang diagnosis `diagnosis/touch-ios` dan cabang kerja yang sudah digabung ke `main` telah dihapus oleh pemilik.
+- Verifikasi daftar cabang repo utama melalui GitHub menunjukkan hanya cabang `main` yang tersisa.
+- Repo utama `chakilpun-sys/jam-makan`, cabang `main`, riwayat commit, pull request, dan berkas riwayat ini dipertahankan.
+- Repo lain, termasuk `tes`, tidak disentuh.
+- Tidak ada perubahan pada kode aplikasi atau perilaku Jam Makan.
+
 ## 2026-12-20 — Perbaikan area sentuh tombol pembatalan (v2.2)
 
 - Dasar perubahan: main sebelum perubahan, commit `a8eabf4ede3fd0ba2e478de603c3e21b15ef438f`.
