@@ -37,3 +37,10 @@
 - Status: kode sudah masuk langsung ke `main`. Belum diuji pada iPhone. Agar pembatalan timer eksternal bekerja, Pintasan `Batalkan Timer Hadiah` harus sudah dibuat di iPhone dan benar-benar menghentikan timer yang berjalan.
 - Pemulihan: pulihkan `index.html` ke commit sebelum perubahan ini atau buat commit pembalik jika pengujian perangkat menunjukkan masalah.
 
+## 2026-12-20 — Informasi versi di layar tudung saji
+
+- Menambahkan informasi versi yang sama dengan Pengaturan ("Versi 2.2 · nama pintasan: Timer Hadiah") tepat di bawah ilustrasi tudung saji pada layar pembuka.
+- Informasi versi di bagian paling bawah Pengaturan tetap dipertahankan.
+- Tidak mengubah fungsi, aturan makan, hadiah, atau tampilan layar lain.
+- Perubahan masuk langsung ke `main`. Verifikasi sumber dilakukan setelah commit; belum diuji pada iPhone/Safari.
+
