@@ -147,3 +147,12 @@ Urutan kerja:
 - Temuan untuk keputusan pemilik: tombol Jeda saat ini hanya menyimpan sisa waktu dan menghentikan timer internal (rwPause()); tidak ada pemanggilan Pintasan untuk menghentikan atau menjeda timer eksternal. Karena itu, perilaku kedua timer saat jeda perlu dipastikan sebelum perubahan.
 - Pertimbangan iOS: aplikasi web dapat ditangguhkan saat di latar belakang. Pengujian timer harus mencakup keluar-masuk aplikasi, penguncian layar, dan pemulihan setelah aplikasi dibuka kembali.
 - Belum ada perubahan kode pada audit ini. Belum diuji langsung pada iPhone 11.
+
+
+### 2026-12-20 — Keputusan perilaku Jeda dan timer Pintasan hadiah
+- Pemilik menetapkan timer aplikasi sebagai pencatat resmi sisa jatah hadiah. Timer internal dihitung dari waktu akhir (endAt), tidak mengandalkan aplikasi tetap aktif di layar.
+- Saat tombol Jeda ditekan, timer internal dihentikan dan sisa jatah disimpan. Timer Pintasan pertama yang sudah berjalan sengaja dibiarkan terus berjalan; bunyi/notifikasi dari timer pertama saat jeda dianggap pengingat yang tidak mengubah hitungan hadiah aplikasi.
+- Saat tombol Lanjut ditekan, aplikasi melanjutkan hitungan internal berdasarkan sisa jatah dan memanggil kembali Pintasan Timer Hadiah dengan durasi sisa tersebut. Timer Pintasan lanjutan menjadi pengingat berikutnya.
+- Tidak perlu membuat perintah pembatalan/penghentian untuk timer Pintasan pertama. Perilaku ini adalah keputusan sadar orang tua untuk mengatasi keterbatasan aplikasi web iPhone saat di latar belakang dan kebutuhan memakai HP yang sama.
+- Kode saat ini sudah sesuai dengan alur dasar tersebut: rwPause() menyimpan sisa waktu internal tanpa memanggil Pintasan; rwStart() memulai kembali dari sisa waktu dan memanggil Pintasan. Belum ada perubahan kode.
+- Pengujian langsung pada iPhone 11 tetap diperlukan untuk memastikan notifikasi Pintasan berjalan saat layar terkunci/aplikasi di latar belakang.
