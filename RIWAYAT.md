@@ -129,5 +129,6 @@ Urutan kerja:
 - Pemilik menegaskan hadiah dapat diakumulasi maksimal dua jatah, tetapi seluruh sisa hadiah harus hangus saat tanggal berganti agar tidak menjadi celah memperpanjang waktu layar.
 - Pemberian hadiah mempertimbangkan waktu dan situasi. Jika mendekati jam tidur, orang tua dapat mengganti hadiah layar dengan bentuk kompensasi lain; keputusan ini berada pada orang tua dan tidak dipaksakan menjadi fitur otomatis.
 - `index.html`: fungsi `rwDay()` kini mengosongkan `bank`, `cur`, `endAt`, dan `warned` ketika tanggal berubah. Timer hadiah yang masih berjalan tidak lagi terbawa ke hari berikutnya di dalam aplikasi.
+- `sw.js`: nama cache dinaikkan menjadi `jam-makan-v3` agar perangkat mengambil `index.html` versi baru.
 - Verifikasi: skrip utama berhasil diparse oleh V8; uji terisolasi fungsi pergantian hari memastikan saldo bank/jeda/timer dihapus dan status peringatan direset. Ini bukan pengujian browser/HP langsung.
 - Commit kode: `75eb40336495f88d3a18af6e90b874d02ca687e0`.
