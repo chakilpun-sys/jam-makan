@@ -34,7 +34,7 @@
 - Saat tombol Jeda ditekan, aplikasi menyimpan sisa waktu dan menghentikan hitung mundur internal seperti sebelumnya, lalu memanggil Pintasan iPhone bernama `Batalkan Timer Hadiah`.
 - Tombol Lanjut tetap memakai Pintasan `Timer Hadiah` dan mengirim sisa waktu yang tersimpan sebagai input baru.
 - Perubahan kode hanya pada `index.html`; aturan hadiah dan tampilan tidak diubah.
-- Status: kode sudah masuk langsung ke `main`. Belum diuji pada iPhone. Pintasan `Batalkan Timer Hadiah` sudah dikonfirmasi pemilik tersedia di iPhone.
+- Status saat perubahan dibuat: kode sudah masuk langsung ke `main`. Pintasan `Batalkan Timer Hadiah` sudah dikonfirmasi pemilik tersedia di iPhone. Pengujian jeda/lanjut secara terpisah belum dicatat.
 - Pemulihan: pulihkan `index.html` ke commit sebelum perubahan ini atau buat commit pembalik jika pengujian perangkat menunjukkan masalah.
 
 ## 2026-12-20 — Informasi versi di layar tudung saji
@@ -42,7 +42,7 @@
 - Menambahkan informasi versi yang sama dengan Pengaturan ("Versi 2.2 · nama pintasan: Timer Hadiah") tepat di bawah ilustrasi tudung saji pada layar pembuka.
 - Informasi versi di bagian paling bawah Pengaturan tetap dipertahankan.
 - Tidak mengubah fungsi, aturan makan, hadiah, atau tampilan layar lain.
-- Perubahan masuk langsung ke `main`. Verifikasi sumber dilakukan setelah commit; belum diuji pada iPhone/Safari.
+- Perubahan masuk langsung ke `main`. Verifikasi sumber dilakukan setelah commit; pada saat itu belum diuji pada iPhone/Safari.
 
 ## 2026-12-20 — Pembaruan cache aplikasi terpasang
 
@@ -50,12 +50,20 @@
 - Penyebab yang ditangani: service worker memakai nama cache tetap dan pencarian cache global, sehingga aplikasi terpasang berpotensi tetap membaca aset dari cache lama.
 - Service worker kini memakai cache bernama `jam-makan-v2`, hanya membaca cache aktif tersebut, dan menghapus cache lama dengan awalan `jam-makan` saat aktivasi versi baru.
 - Tidak mengubah `index.html`, data localStorage, riwayat, pengaturan, aturan makan, atau hadiah.
-- Status: perubahan masuk ke `main`; perlu menunggu deployment GitHub Pages dan memeriksa pembaruan pada aplikasi iPhone. Belum diuji pada perangkat.
+- Status saat perubahan dibuat: perubahan masuk ke `main`; pembaruan aplikasi terpasang masih menunggu konfirmasi pemilik.
+- Konfirmasi lanjutan pemilik pada 2026-12-20: label versi sudah terlihat pada aplikasi yang dibuka dari ikon layar utama.
 - Pemulihan: pulihkan `sw.js` ke versi sebelumnya jika pembaruan service worker menimbulkan masalah; data aplikasi tidak disentuh oleh perubahan ini.
+
 ## 2026-12-20 — Verifikasi Timer Hadiah pada iPhone
 
 - Pemilik mengonfirmasi Timer Hadiah berhasil berfungsi pada iPhone.
 - Pemilik juga menambahkan tindakan/aksi ke Layar Utama setelah timer dipanggil; tindakan tambahan tersebut dikonfirmasi berfungsi.
 - Status integrasi pemanggilan Timer Hadiah dan tindakan tambahan Layar Utama: berhasil diuji oleh pemilik pada perangkat.
-- Catatan ini tidak menyatakan seluruh alur jeda/lanjut atau seluruh fitur Jam Makan sudah diuji menyeluruh.
+
+## 2026-12-20 — Pengujian alur makan dan hadiah terpadu
+
+- Pemilik mengonfirmasi pengujian alur makan dan hadiah telah dilakukan pada perangkat; jatah hadiah dari sesi makan dipakai langsung untuk menguji Timer Hadiah.
+- Hasil yang dilaporkan: pengujian berjalan dan Timer Hadiah dapat digunakan.
+- Label versi juga telah dikonfirmasi tampil pada aplikasi terpasang, bukan hanya di Safari.
+- Catatan ini mencatat hasil uji yang dilaporkan pemilik. Pengujian jeda dan lanjut secara terpisah tidak dinyatakan selesai di sini.
 - Tidak ada perubahan kode aplikasi pada pembaruan catatan ini.
