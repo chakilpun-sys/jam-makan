@@ -76,3 +76,9 @@
 - Aturan hadiah, timer, jeda/lanjut, batas akumulasi, dan masa berlaku tidak diubah.
 - Pemeriksaan: perubahan sumber tersimpan di GitHub `main`; belum diuji pada Safari/PWA iPhone 11. Belum menyatakan animasi atau popup terverifikasi di perangkat.
 - Pemulihan: perubahan dapat dibatalkan dengan mengembalikan `index.html` dan `RIWAYAT.md` ke commit sebelum perubahan ini.
+
+## 2026-12-20 — Menghapus petunjuk teks di bawah timer
+- Menghapus tulisan petunjuk seperti “Yuk, suapan pertama”, “Kunyah sampai habis”, dan “Sedang jeda” beserta ruang tampilnya di bawah timer utama.
+- Tombol Batal SUAP dan Batal TELAN tetap dipertahankan; suara narator tidak diubah.
+- Tidak mengubah timer, aturan makan, tombol SUAP/TELAN, animasi, maupun tata letak lainnya.
+- Perubahan diterapkan langsung ke main. Sumber `index.html` dan catatan riwayat diperbarui; belum diuji pada Safari/PWA iPhone 11.
