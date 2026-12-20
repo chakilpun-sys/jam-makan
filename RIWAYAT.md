@@ -156,3 +156,14 @@ Urutan kerja:
 - Tidak perlu membuat perintah pembatalan/penghentian untuk timer Pintasan pertama. Perilaku ini adalah keputusan sadar orang tua untuk mengatasi keterbatasan aplikasi web iPhone saat di latar belakang dan kebutuhan memakai HP yang sama.
 - Kode saat ini sudah sesuai dengan alur dasar tersebut: rwPause() menyimpan sisa waktu internal tanpa memanggil Pintasan; rwStart() memulai kembali dari sisa waktu dan memanggil Pintasan. Belum ada perubahan kode.
 - Pengujian langsung pada iPhone 11 tetap diperlukan untuk memastikan notifikasi Pintasan berjalan saat layar terkunci/aplikasi di latar belakang.
+
+
+### 2026-12-20 — Perubahan keputusan: timer iPhone dibatalkan saat Jeda
+- Pemilik mengubah keputusan sebelumnya: timer Pintasan pertama tidak lagi dibiarkan berjalan ketika hadiah dijeda. Tujuannya agar tidak ada timer pengingat yang tetap berjalan saat jatah hadiah resmi sedang berhenti.
+- Pemeriksaan referensi tindakan Shortcuts menemukan tindakan Clock **Cancel Timer**, yang membatalkan timer paling awal/berikutnya yang sedang berjalan. Karena iPhone 11 ini belum digunakan untuk timer lain, risiko membatalkan timer yang keliru dinilai rendah. Tindakan ini tersedia di iOS 17 dan lebih baru.
+- `index.html`: menambahkan `cancelShortcut()` untuk menjalankan Pintasan bernama `Batalkan Timer Hadiah`; `rwPause()` memanggilnya setelah menyimpan sisa waktu hadiah. Jika integrasi Pintasan dinonaktifkan di pengaturan, pembatalan juga tidak dipanggil.
+- Alur Lanjut tidak berubah: timer internal dimulai dari sisa jatah, lalu Pintasan `Timer Hadiah` dijalankan kembali dengan durasi sisa.
+- Pemilik perlu membuat Pintasan iOS bernama tepat `Batalkan Timer Hadiah` dengan satu tindakan **Cancel Timer**. Tanpa Pintasan ini, timer internal tetap dijeda tetapi timer Jam iPhone tidak akan dibatalkan.
+- `sw.js`: cache dinaikkan menjadi `jam-makan-v4` agar iPhone mengambil kode terbaru.
+- Belum dilakukan uji langsung pada iPhone 11. Perlu uji: mulai hadiah, jeda, pastikan timer di aplikasi Jam hilang/berhenti; lanjutkan, pastikan timer baru berjalan sesuai sisa waktu.
+- Commit kode: `index.html` `2a06cff8f0446e4fdb65c099712d0e5af94b8624`; `sw.js` `87877a8b8b1e6bb19f10833dab969c4f0c78b921`.
