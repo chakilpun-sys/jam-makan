@@ -95,3 +95,10 @@
 - Daftar aset, aturan hadiah, pengaturan, riwayat, dan data localStorage tidak diubah.
 - Perubahan diterapkan langsung ke `main`; perlu menunggu Safari/iOS mengambil dan mengaktifkan service worker baru. Belum diverifikasi pada perangkat.
 - Pemulihan: kembalikan `sw.js` ke versi sebelumnya jika aktivasi cache baru menimbulkan masalah.
+
+## 2026-12-20 — Menyamakan penamaan cache dengan versi aplikasi
+- Nama cache service worker diubah dari `jam-makan-v3` menjadi `jam-makan-v2.2-cache3` agar versi aplikasi dan nomor revisi cache terbaca jelas.
+- Nomor aplikasi tetap 2.2; nomor cache 3 tetap menjadi penanda pembaruan aset berikutnya.
+- Mekanisme instalasi cache baru, aktivasi, dan penghapusan cache lama tidak diubah.
+- Tidak mengubah data hadiah, pengaturan, riwayat, maupun tampilan aplikasi.
+- Perubahan diterapkan langsung ke `main`; aktivasi di perangkat belum diuji.
