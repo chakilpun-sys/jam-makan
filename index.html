@@ -113,8 +113,8 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
 /* popup hadiah bergambar agar mudah dipahami anak */
 #giftModal{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(40,20,5,.68)}
 #giftModal.on{display:flex}
-#giftModal .gift-box{width:min(76vw,calc(var(--h) * 112));max-height:88%;padding:calc(var(--h) * 3) calc(var(--w) * 4);border-radius:calc(var(--h) * 6);background:#FFFDF5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h) * 2);box-shadow:0 calc(var(--h) * 2) 0 rgba(0,0,0,.18);animation:giftAppear .38s cubic-bezier(.2,1.5,.4,1)}
-#giftModal svg{width:100%;height:calc(var(--h) * 48);max-height:54vh;overflow:visible}
+#giftModal .gift-box{width:min(calc(var(--w) * 76),calc(var(--h) * 112));max-height:88%;padding:calc(var(--h) * 3) calc(var(--w) * 4);border-radius:calc(var(--h) * 6);background:#FFFDF5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h) * 2);box-shadow:0 calc(var(--h) * 2) 0 rgba(0,0,0,.18);animation:giftAppear .38s cubic-bezier(.2,1.5,.4,1)}
+#giftModal svg{width:100%;height:calc(var(--h) * 48);overflow:visible}
 #giftModal button{font-size:calc(var(--h) * 6);padding:calc(var(--h) * 2) calc(var(--w) * 9);min-width:calc(var(--w) * 22)}
 #giftModal .gift-scene[hidden]{display:none}
 @keyframes giftAppear{0%{transform:scale(.72) translateY(calc(var(--h) * 4));opacity:0}100%{transform:scale(1);opacity:1}}
@@ -207,7 +207,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <circle cx="160" cy="31" r="15" fill="#D9412F" stroke="#A84A0C" stroke-width="5"/>
     </g>
   </svg>
-  <p style="font-size:calc(var(--h) * 3.6)">Versi 2.2</p>
+  <p style="font-size:calc(var(--h) * 3.6)">Versi 2.3</p>
 </section>
 
 <section class="screen scene" id="home">
@@ -296,7 +296,7 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
       <button class="small red" id="wipe">Hapus riwayat</button>
       <button class="small green back">Kembali</button>
     </div>
-    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.2</p>
+    <p style="font-size:calc(var(--h) * 3.6);margin-top:calc(var(--h) * 2)">Versi 2.3</p>
   </div>
 </section>
 
@@ -310,17 +310,15 @@ h1{font-size:calc(var(--h) * 9)}h2{font-size:calc(var(--h) * 7)}p{font-size:calc
         <g transform="translate(14 0)">
           <ellipse cx="78" cy="151" rx="49" ry="38" fill="#FFD23F" stroke="#B97A00" stroke-width="4"/>
           <circle cx="78" cy="91" r="43" fill="#FFDC5C" stroke="#B97A00" stroke-width="4"/>
-          <path d="M54 88q8-12 16 0M88 88q8-12 16 0" fill="none" stroke="#3A2415" stroke-width="5" stroke-linecap="round"/>
-          <path d="M70 104l8 8 8-8" fill="#FF9416" stroke="#B96000" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="64" cy="88" r="7" fill="#3A2415"/><circle cx="98" cy="88" r="7" fill="#3A2415"/>
+          <circle cx="67" cy="86" r="2.5" fill="#fff"/><circle cx="101" cy="86" r="2.5" fill="#fff"/>
+          <path d="M52 76l15-7M94 69l15 7" fill="none" stroke="#3A2415" stroke-width="4" stroke-linecap="round"/>
+          <path d="M71 113q10-15 20 0z" fill="#FF9416" stroke="#B96000" stroke-width="3" stroke-linejoin="round"/>
           <path d="M54 50q-7-22 10-13q8-19 18-2q17-6 11 15" fill="#FF5A4E" stroke="#B93226" stroke-width="3"/>
-          <circle cx="44" cy="111" r="7" fill="#FF9D7A"/><circle cx="112" cy="111" r="7" fill="#FF9D7A"/>
         </g>
-        <g transform="translate(190 83)">
-          <path d="M0 42h130v78H0z" fill="#4E9BE8" stroke="#286BB0" stroke-width="5"/>
-          <path d="M54 42h22v78H54z" fill="#FFD23D"/>
-          <path d="M-7 27h144v25H-7z" rx="5" fill="#68B9F2" stroke="#286BB0" stroke-width="5"/>
-          <path d="M65 27C14 5 30-20 58 1q7 6 7 26m0 0C115 5 101-20 73 1q-8 7-8 26" fill="#FF5A4E" stroke="#B93226" stroke-width="4"/>
-          <path d="M12 65l12 12m0-12L12 77m92-12l12 12m0-12l-12 12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <g transform="translate(190 83)" fill="none" stroke="#B9A68C" stroke-width="5" stroke-dasharray="11 9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 48h124v64H3z"/><path d="M-6 24h142v24H-6z"/>
+          <path d="M65 24C20 14 34-20 56 0q8 8 9 24M65 24C110 14 96-20 74 0q-8 8-9 24"/>
         </g>
       </svg>
     </div>
@@ -448,8 +446,16 @@ function ask(title, text, yes, no, onYes, onNo) {
 }
 
 /* ---------- layar tetap menyala ---------- */
+let wakeBusy = false;
 async function keepAwake() {
-  try { if (navigator.wakeLock && S && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) {}
+  if (!navigator.wakeLock || !S || wake || wakeBusy) return;
+  wakeBusy = true;
+  try {
+    const w = await navigator.wakeLock.request('screen');
+    if (!S) w.release().catch(() => {});          // makan sudah selesai selagi menunggu
+    else { wake = w; w.addEventListener('release', () => { if (wake === w) wake = null; }); }
+  } catch (e) {}
+  wakeBusy = false;
 }
 function letSleep() { if (wake) { wake.release().catch(() => {}); wake = null; } }
 
@@ -460,9 +466,13 @@ const overCount = () => S.bites.filter(b => b > S.limit).length + (S.phase === '
 const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const long = ms => { const s = Math.round(ms / 1000); return s < 60 ? s + ' dtk' : Math.floor(s / 60) + ' mnt ' + (s % 60) + ' dtk'; };
 
+const MIN_BITES = 10;                     // minimal suapan supaya dapat hadiah
+const STALE = 2 * 3600000;                // makan yang lupa ditutup: 2 jam tanpa tombol ditekan
+/* hanya makan pertama di tiap waktu (pagi / siang / sore) yang menentukan hadiah */
+const slotUsed = at => history_.some(r => r.at !== at && sameDay(r.at, at) && slotOf(r.at) === slotOf(at));
 function startSession() {
   starDisplay = null;
-  S = { at: Date.now(), limit: cfg.limit * 1000, warn: cfg.warn * 1000, stars: cfg.stars, bites: [], paused: false, phase: 'wait', acc: 0, since: 0 };
+  S = { at: Date.now(), limit: cfg.limit * 1000, warn: cfg.warn * 1000, stars: cfg.stars, bites: [], paused: false, phase: 'wait', acc: 0, since: 0, last: Date.now() };
   saveActive();
   runSession();
   say('Selamat makan! Yuk, suapan pertama.');
@@ -533,6 +543,7 @@ function update() {
 }
 function action() {
   if (!S || Date.now() < lockUntil && !S.paused) return;
+  S.last = Date.now();
   if (S.paused) { S.paused = false; S.since = Date.now(); }
   else if (S.phase === 'chew') {
     const t = elapsed(); S.bites.push(t); S.phase = 'ready'; S.since = 0; lockUntil = Date.now() + 3000; t > S.limit ? sfx.sad() : sfx.happy();
@@ -544,6 +555,7 @@ function action() {
 const undoKind = () => !S || S.paused ? '' : S.phase === 'ready' && S.bites.length ? 'Batal TELAN' : S.phase === 'chew' && elapsed() <= 10000 ? 'Batal SUAP' : '';
 function undo() {
   const kind = undoKind();
+  if (kind) S.last = Date.now();
   if (kind === 'Batal SUAP') {
     S.phase = S.bites.length ? 'ready' : 'wait'; S.acc = 0; S.since = 0; lockUntil = 0;
     if (window.speechSynthesis) speechSynthesis.cancel();
@@ -556,14 +568,29 @@ function undo() {
 }
 function pause() {
   if (!S || S.phase !== 'chew' || S.paused) return;
-  S.acc = elapsed(); S.since = 0; S.paused = true; update(); saveActive();
+  S.acc = elapsed(); S.since = 0; S.paused = true; S.last = Date.now(); update(); saveActive();
 }
 function finish() {
-  const chew = S.phase === 'chew';
-  ask('Sudah selesai makan?', chew ? 'Pencet TELAN dulu kalau suapan terakhir mau dicatat.' : '', 'Ya', 'Belum', endSession);
+  const n = S.bites.length, note = [];
+  if (S.phase === 'chew') note.push('Pencet TELAN dulu kalau suapan terakhir mau dicatat.');
+  if (n && n < MIN_BITES && overCount() < S.stars && !slotUsed(S.at)) note.push('Baru ' + n + ' suapan, hadiah butuh ' + MIN_BITES + '.');
+  ask('Sudah selesai makan?', note.join(' '), 'Ya', 'Belum', endSession);
 }
-/* buang sesi ini tanpa masuk riwayat */
-function cancelMeal() { ask('Batal makan?', 'Catatan makan ini tidak disimpan.', 'Ya', 'Kembali', dropSession); }
+/* buang sesi ini tanpa masuk riwayat; kalau bintang sudah habis tetap dicatat gagal */
+function cancelMeal() {
+  const lost = overCount() >= S.stars;
+  ask('Batal makan?', lost ? 'Bintangnya sudah habis, jadi makan ini tetap dicatat.' : 'Catatan makan ini tidak disimpan.', 'Ya', 'Kembali',
+    () => { if (S) overCount() >= S.stars ? endSession() : dropSession(); });
+}
+/* makan yang lupa ditutup: catat suapan yang sudah selesai, tanpa hadiah */
+function closeStale() {
+  if (!S || Date.now() - (S.last || S.seen || S.at) <= STALE) return false;
+  const rec = { at: S.at, limit: S.limit, stars: S.stars, bites: S.bites };
+  clearInterval(tick); S = null; saveActive(); letSleep();
+  if (rec.bites.length) { history_.push(rec); if (!save('jm-history', history_)) history_.pop(); }
+  if ($('eat').classList.contains('on')) { $('modal').classList.remove('on'); show('home'); }
+  return true;
+}
 function dropSession() {
   clearInterval(tick); S = null; saveActive(); letSleep();
   if (window.speechSynthesis) speechSynthesis.cancel();
@@ -581,7 +608,8 @@ function endSession() {
     history_.pop();
     setTimeout(() => ask('Penyimpanan penuh', 'Riwayat makan tidak berhasil disimpan. Ruang penyimpanan browser perlu dikosongkan sebelum menyimpan riwayat berikutnya.', 'Oke', ''), 150);
   }
-  showResult(rec, passed(rec) ? rwAdd() : 0);
+  const why = slotUsed(rec.at) ? 'kedua' : !passed(rec) ? 'gagal' : rec.bites.length < MIN_BITES ? 'kurang' : 'lulus';
+  showResult(rec, why, why === 'lulus' ? rwAdd() : 0);
 }
 
 /* ---------- jatah hadiah ----------
@@ -661,16 +689,23 @@ function summary(list) {
     win: list.filter(passed).length };
 }
 const passed = r => r.bites.filter(x => x > r.limit).length < r.stars;
-function showResult(r, add) {
-  const s = summary([r]), ok = passed(r);
-  $('resultTitle').textContent = ok ? '🎉 Hebat! Sekarang boleh nonton' : 'Maaf, sekarang belum boleh nonton';
+/* why: lulus | gagal | kurang (belum 10 suapan) | kedua (bukan makan pertama di waktu itu) */
+function showResult(r, why, add) {
+  const s = summary([r]), name = SLOTS.find(x => x[0] === slotOf(r.at))[1].toLowerCase();
+  const [title, reward, voice_] = {
+    lulus: ['🎉 Hebat! Sekarang boleh nonton', add ? '🎁 Dapat hadiah ' + Math.round(add / 60000) + ' menit' : 'Simpanan hadiah sudah penuh', 'Hebat! Sekarang boleh nonton.'],
+    gagal: ['Maaf, sekarang belum boleh nonton', '', 'Maaf, sekarang belum boleh nonton. Makan berikutnya coba lagi, ya.'],
+    kurang: ['Makannya sudah dicatat', 'Hadiah butuh minimal ' + MIN_BITES + ' suapan', 'Makannya sudah dicatat. Hadiah butuh minimal sepuluh suapan, ya.'],
+    kedua: ['Makannya sudah dicatat', 'Hadiah ' + name + ' hanya dari makan pertama', 'Makannya sudah dicatat. Hadiahnya hanya dari makan yang pertama, ya.']
+  }[why];
+  $('resultTitle').textContent = title;
   $('resultStats').innerHTML = [['Suapan', s.n], ['Durasi', long(s.total)], ['Tercepat', long(s.min)], ['Terlambat', long(s.max)], ['Rata-rata', long(s.avg)]]
     .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
-  $('resultReward').textContent = !ok ? '' : add ? '🎁 Dapat hadiah ' + Math.round(add / 60000) + ' menit' : 'Hadiah hari ini sudah penuh';
-  $('resultGift').hidden = !(ok && rwTotal() > 0);
+  $('resultReward').textContent = reward;
+  $('resultGift').hidden = why === 'gagal' || rwTotal() <= 0;
   show('result');
-  ok ? sfx.win() : sfx.lose();
-  after(1100, ok ? 'Hebat! Sekarang boleh nonton.' : 'Maaf, sekarang belum boleh nonton. Besok coba lagi.');
+  why === 'lulus' ? sfx.win() : why === 'gagal' ? sfx.lose() : sfx.tap();
+  after(1100, voice_);
 }
 
 /* ---------- gambar kecil ---------- */
@@ -776,6 +811,7 @@ $('dish').onclick = () => {
   if ($('cover').classList.contains('open')) return;
   $('cover').classList.add('open');
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   sfx.open(); say(greeting());          // suara iPhone baru aktif lewat sentuhan pertama
   setTimeout(() => show('home'), 1100);
 };
@@ -802,7 +838,7 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.datas
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { saveActive(); if (window.speechSynthesis) speechSynthesis.cancel(); }
-  else { if (actx) actx.resume(); rwCheck(); if (S) { keepAwake(); update(); } }
+  else { if (actx) actx.resume(); rwCheck(); closeStale(); if (S) { keepAwake(); update(); } }
 });
 addEventListener('pagehide', saveActive);
 
@@ -810,7 +846,8 @@ addEventListener('pagehide', saveActive);
 const saved = load('jm-active', null);
 if (validSession(saved)) {
   S = saved;
-  if (S.phase === 'chew' && !S.paused) { S.acc += Math.max(0, (S.seen || S.since) - S.since); S.since = 0; S.paused = true; }
+  if (closeStale()) { /* sudah masuk riwayat */ }
+  else if (S.phase === 'chew' && !S.paused) { S.acc += Math.max(0, (S.seen || S.since) - S.since); S.since = 0; S.paused = true; }
   saveActive();
 } else if (saved !== null) {
   save('jm-active', null);
@@ -818,7 +855,7 @@ if (validSession(saved)) {
 const openCover = $('dish').onclick;
 $('dish').onclick = () => { openCover(); if (S) setTimeout(runSession, 1100); };
 /* checkpoint tiap 5 detik; perubahan tombol tetap langsung disimpan */
-setInterval(() => { if (S && !document.hidden) saveActive(); }, 5000);
+setInterval(() => { if (S && !document.hidden && !closeStale()) saveActive(); }, 5000);
 
 rwDay(); rwCheck(); setInterval(rwCheck, 500);
 

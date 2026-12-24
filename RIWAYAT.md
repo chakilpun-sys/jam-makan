@@ -1,5 +1,18 @@
 # RIWAYAT — Jam Makan
 
+## 2026-12-24 — Versi 2.3: penguatan aturan hadiah (hasil audit menyeluruh)
+
+- Dasar: `main` pada commit `ddb7431`. Semua butir disetujui pemilik sebelum dikerjakan.
+- Hadiah butuh minimal 10 suapan. Kurang dari itu tetap tercatat, tanpa hadiah; dialog Selesai memberi tahu jumlahnya.
+- Hanya makan pertama di tiap waktu (pagi, siang, sore) yang menentukan hadiah. Makan kedua di waktu yang sama tetap tercatat, tanpa hadiah.
+- "Batal makan" saat bintang sudah habis tetap dicatat sebagai gagal. Kalau bintang masih ada, tetap dibuang tanpa catatan seperti sebelumnya.
+- Makan yang lupa ditutup (lebih dari 2 jam tanpa tombol ditekan) ditutup otomatis: suapan yang sudah selesai dicatat, tanpa hadiah, dan suapan yang menggantung tidak dihitung.
+- Tidak diubah atas keputusan pemilik: simpanan hadiah tetap maksimal 2 jatah dan hangus saat ganti hari; Pengaturan tetap tanpa kunci.
+- Perbaikan kecil: ucapan gagal menjadi "Makan berikutnya coba lagi"; ukuran popup hadiah ikut layar yang diputar; gambar hadiah kosong diganti ayam murung dan kado putus-putus; kunci layar menyala tidak lagi terpasang dobel; nada diatur tetap terdengar saat iPhone senyap.
+- Cache service worker: `jam-makan-v2.3-cache1`.
+- Pemeriksaan: 32 skenario lulus di simulasi Chromium, termasuk data sesi dari v2.2 dan mode offline. Belum diuji pada Safari/PWA iPhone 11; suara saat senyap, layar tetap menyala, serta jeda/lanjut timer iPhone masih perlu dicek di perangkat.
+- Pemulihan: kembalikan `index.html` dan `sw.js` ke commit `ddb7431`.
+
 ## 2026-12-20 — Pembersihan repositori GitHub
 
 - Pemilik mengonfirmasi repositori uji `jam-makan-preview` telah dihapus.
